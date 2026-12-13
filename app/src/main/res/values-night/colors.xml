@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="text_muted_dark">#64748B</color>
+    <color name="text_muted">@color/text_muted_dark</color>
+
+    <color name="nav_inactive">#64748B</color>
+    <color name="nav_active">@color/accent_cyan</color>
+
+    <color name="soft_blue_container">#1E293B</color>
+    <color name="soft_green_container">#064E3B</color>
+    <color name="soft_orange_container">#78350F</color>
+    <color name="soft_red_container">#7F1D1D</color>
+    <color name="border_light">#334155</color>
+    <color name="soft_blue">#19334A</color>
+    <color name="icon_stroke">#CBD5E1</color>
+</resources>

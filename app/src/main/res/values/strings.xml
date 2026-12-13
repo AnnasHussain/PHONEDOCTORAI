@@ -1,0 +1,203 @@
+<resources>
+    <string name="app_name">PHONE DOCTOR AI</string>
+    <string name="splash_pro_diagnostics">PROFESSIONAL DIAGNOSTICS</string>
+    <string name="splash_secure_offline">SECURE OFFLINE SCANNING</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Battery Specialist</string>
+    <string name="onboarding_desc_1">Professional battery health tracking and advanced power insights.</string>
+    <string name="onboarding_title_2">Deep Diagnostics</string>
+    <string name="onboarding_desc_2">Comprehensive clinical scan of your device hardware and system integrity.</string>
+    <string name="onboarding_title_3">Neural AI Analysis</string>
+    <string name="onboarding_desc_3">Advanced anomaly detection powered by our medical-grade AI engine.</string>
+    <string name="get_started">Initialize System</string>
+    <string name="next">Continue</string>
+    <string name="skip">Skip</string>
+
+    <!-- Dashboard -->
+    <string name="device_health">Overall Device Health</string>
+    <string name="status_good">Healthy</string>
+    <string name="status_attention">Critical Attention</string>
+    <string name="status_insufficient">Scanning System...</string>
+    <string name="welcome_back">Welcome, Doctor</string>
+    <string name="device_status">System Status</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Dashboard</string>
+    <string name="nav_diagnostics">Clinics</string>
+    <string name="nav_ai_analysis">AI Engine</string>
+    <string name="nav_reports">Medical History</string>
+    <string name="nav_settings">Laboratory</string>
+
+    <!-- AI Analysis -->
+    <string name="ai_ready">AI Engine Ready</string>
+    <string name="ai_analyzing">Processing Neural Data...</string>
+    <string name="ai_offline_mode">Running Offline Engine</string>
+    <string name="ai_online_mode">Cloud Engine Connected</string>
+    <string name="ai_scanning_hardware">SCANNING HARDWARE...</string>
+    <string name="ai_analysis_complete">Analysis complete. Found %d key findings.</string>
+    <string name="ai_health_score_empty">--</string>
+    <string name="ai_health_score_format">%d</string>
+    <string name="ai_health_status_format">%1$s (%2$d)</string>
+
+    <!-- AI Grades -->
+    <string name="ai_grade_excellent">Excellent</string>
+    <string name="ai_grade_good">Good</string>
+    <string name="ai_grade_fair">Fair</string>
+    <string name="ai_grade_critical">Critical</string>
+
+    <!-- AI Advice -->
+    <string name="ai_advice_optimized_title">System Optimized</string>
+    <string name="ai_advice_optimized_desc">All hardware vitals are within optimal clinical ranges.</string>
+    <string name="ai_advice_low_battery_title">Low Battery Level</string>
+    <string name="ai_advice_low_battery_desc">Your battery is below 20%. Connect a charger to prevent sudden shutdown.</string>
+    <string name="ai_advice_overheat_title">Battery Overheating</string>
+    <string name="ai_advice_overheat_desc">High battery temperature detected. Avoid heavy apps or gaming for a while.</string>
+    <string name="ai_advice_warm_battery_title">Warm Battery</string>
+    <string name="ai_advice_warm_battery_desc">Battery is slightly warm. Normal during usage but monitor if it rises.</string>
+    <string name="ai_advice_high_ram_title">High RAM Pressure</string>
+    <string name="ai_advice_high_ram_desc">Critical memory usage. Close background apps to improve system responsiveness.</string>
+    <string name="ai_advice_mod_ram_title">Moderate RAM Usage</string>
+    <string name="ai_advice_mod_ram_desc">Multiple apps are active. System may slow down slightly.</string>
+    <string name="ai_advice_storage_full_title">Storage Nearly Full</string>
+    <string name="ai_advice_storage_full_desc">Less than 5% space left. System updates and app performance may be affected.</string>
+    <string name="ai_advice_low_storage_title">Low Storage Space</string>
+    <string name="ai_advice_low_storage_desc">Consider deleting unused files or clearing app cache.</string>
+    <string name="ai_advice_thermal_title">System Thermal Throttling</string>
+    <string name="ai_advice_thermal_desc">CPU/GPU performance is being limited due to heat.</string>
+
+    <!-- Settings -->
+    <string name="settings_dark_mode">Dark Mode</string>
+    <string name="settings_auto_scan">Auto-Scan System</string>
+    <string name="settings_clear_history">Clear Medical History</string>
+    <string name="settings_share">Share Diagnostic Engine</string>
+    <string name="settings_about">About Phone Doctor AI</string>
+    <string name="settings_clear_confirm_title">Clear History</string>
+    <string name="settings_clear_confirm_msg">Are you sure you want to delete all diagnostic reports? This action cannot be undone.</string>
+    <string name="settings_clear_success">Diagnostic history cleared</string>
+    <string name="settings_version">Version 1.0.0\nProfessional Device Diagnostics &amp; AI Health Analysis.</string>
+
+    <!-- Sensor Test -->
+    <string name="sensor_not_supported">Hardware Not Supported</string>
+    <string name="sensor_accel">Accelerometer</string>
+    <string name="sensor_gyro">Gyroscope</string>
+    <string name="sensor_proximity">Proximity</string>
+    <string name="sensor_light">Light</string>
+    <string name="sensor_mag">Magnetometer</string>
+    <string name="sensor_baro">Barometer</string>
+    <string name="sensor_steps">Step Counter</string>
+    <string name="sensor_heart">Heart Rate</string>
+    <string name="sensor_vibration_test">Vibration Test</string>
+    <string name="sensor_speaker_test">Speaker Test</string>
+    <string name="sensor_screen_test">Screen Color Test</string>
+    <string name="sensor_flashlight_test">Flashlight Test</string>
+    <string name="sensor_mic_test">Microphone Test</string>
+    <string name="sensor_vibration_started">Vibration Test Started</string>
+    <string name="sensor_speaker_playing">Speaker Tone Playing</string>
+    <string name="sensor_diag_title">Sensor Diagnostics</string>
+    <string name="sensor_realtime_validation">Real-time validation</string>
+    <string name="sensor_hardware_components">Hardware Components</string>
+    <string name="sensor_mic_recording">Stop Recording...</string>
+    <string name="sensor_icon_desc">%s Icon</string>
+
+    <!-- Diagnostics -->
+    <string name="diag_initializing">Initializing clinical diagnostics...</string>
+    <string name="diag_scanning_battery">Scanning Battery Vitals...</string>
+    <string name="diag_analyzing_storage">Analyzing Storage Integrity...</string>
+    <string name="diag_measuring_ram">Measuring Memory Latency...</string>
+    <string name="diag_checking_thermal">Checking Thermal Distribution...</string>
+    <string name="diag_verifying_network">Verifying Network Stability...</string>
+    <string name="diag_complete">Diagnostic Complete. Generating Medical Report...</string>
+    <string name="diag_result_battery">Battery</string>
+    <string name="diag_result_storage">Storage</string>
+    <string name="diag_result_ram">RAM</string>
+    <string name="diag_result_network">Network</string>
+
+    <!-- Battery -->
+    <string name="battery_title">Battery Intelligence</string>
+    <string name="battery_desc">On-device power system analysis</string>
+    <string name="battery_status_format">Status: %s</string>
+    <string name="battery_label_temp">Temperature</string>
+    <string name="battery_label_voltage">Voltage</string>
+    <string name="battery_label_health">Health</string>
+    <string name="battery_label_tech">Technology</string>
+    <string name="battery_vitals">Hardware Vitals</string>
+
+    <!-- RAM -->
+    <string name="ram_title">Memory Diagnostics</string>
+    <string name="ram_desc">Real-time RAM utilization tracking</string>
+    <string name="ram_current_usage">Current Memory Usage</string>
+    <string name="ram_stats">Memory Statistics</string>
+    <string name="ram_label_total">Total RAM</string>
+    <string name="ram_label_available">Available</string>
+    <string name="ram_label_used">Used</string>
+    <string name="ram_label_threshold">Low RAM Threshold</string>
+
+    <!-- Storage -->
+    <string name="storage_title">Storage Diagnostic</string>
+    <string name="storage_utilization">Capacity Utilization</string>
+    <string name="storage_allocation">Storage Allocation</string>
+    <string name="storage_label_total">Total Capacity</string>
+    <string name="storage_label_available">Available Space</string>
+    <string name="storage_label_used">Used Space</string>
+    <string name="storage_label_status">Integrity Status</string>
+    <string name="storage_status_good">Good</string>
+    <string name="storage_status_low">Low Space</string>
+    <string name="storage_status_critical">Critical</string>
+    <string name="vital_free_format">%1$s free</string>
+    <string name="vital_temp_format">%1$.1f°C</string>
+    <string name="vital_voltage_format">%1$dmV</string>
+    <string name="touch_fingers_format">Fingers: %1$d</string>
+    <string name="touch_note">Note: Multi-touch accuracy depends on your device hardware.</string>
+    <string name="battery_status_charging">Charging</string>
+    <string name="battery_status_discharging">Discharging</string>
+    <string name="battery_status_full">Full</string>
+    <string name="battery_status_not_charging">Not Charging</string>
+    <string name="battery_health_good">Good</string>
+    <string name="battery_health_overheat">Overheat</string>
+    <string name="battery_health_dead">Dead</string>
+    <string name="battery_health_overvoltage">Over Voltage</string>
+    <string name="battery_health_failure">Failure</string>
+    <string name="battery_health_cold">Cold</string>
+
+    <!-- Thermal -->
+    <string name="thermal_title">Thermal Diagnostic</string>
+    <string name="thermal_integrity">Thermal Integrity</string>
+    <string name="thermal_core_temp">Core Temperature</string>
+    <string name="thermal_expert_analysis">Expert Analysis</string>
+    <string name="thermal_observation">Clinical Observation</string>
+    <string name="thermal_advice_warm">Device is warming up. Close heavy background apps to reduce core temperature.</string>
+    <string name="thermal_advice_critical">CRITICAL: Device is overheating. Performance is throttled. Stop all usage immediately.</string>
+    <string name="thermal_advice_warm_legacy">Device is slightly warm. Consider reducing screen brightness and closing apps.</string>
+    <string name="thermal_advice_critical_legacy">CRITICAL: High battery temperature detected. Avoid charging and heavy usage.</string>
+    <string name="thermal_normal">NORMAL</string>
+    <string name="thermal_fair">FAIR</string>
+    <string name="thermal_high">HIGH</string>
+    <string name="thermal_critical">CRITICAL</string>
+    <string name="thermal_advice_normal">System thermals are stable. Optimal operating temperature range maintained.</string>
+    <string name="sensor_flashlight_off">Turn Flashlight OFF</string>
+    <string name="sensor_mic_working">Microphone working</string>
+    <string name="sensor_mic_no_audio">No audio detected</string>
+    <string name="sensor_mic_failed">Recording failed</string>
+    <string name="sensor_mic_complete">Microphone test complete.</string>
+    <string name="sensor_mic_start_desc">Recording started. Speak into the mic.</string>
+    <string name="sensor_permission_needed">Permission needed</string>
+    <string name="sensor_vibrate_none">No vibrator found</string>
+    <string name="sensor_flashlight_none">Flashlight not available</string>
+    <string name="sensor_proximity_format">Distance: %.1f cm</string>
+    <string name="sensor_light_format">Lux: %.1f</string>
+    <string name="sensor_baro_format">Pressure: %.2f hPa</string>
+    <string name="sensor_steps_format">Steps: %.0f</string>
+    <string name="sensor_heart_format">BPM: %.1f</string>
+    <string name="sensor_data_format">X: %.2f, Y: %.2f, Z: %.2f</string>
+    <string name="sensor_data_single_format">Value: %.2f</string>
+    <string name="sensor_data_na">N/A</string>
+    <string name="thermal_status_severe">The system is throttling performance due to heat. Please let the phone cool down.</string>
+    <string name="thermal_status_emergency">CRITICAL: Device is extremely hot. Stop all usage immediately.</string>
+    <string name="ram_note">Note: Android reports total memory available to the kernel, which is less than the physical RAM capacity.</string>
+    <string name="storage_note">Note: Storage capacity is shown using binary units (GiB), which may differ from the decimal units (GB) on the box.</string>
+    <string name="settings_mode_system">Follow System</string>
+    <string name="settings_mode_light">Light</string>
+    <string name="settings_mode_dark">Dark</string>
+    <string name="settings_theme_format">%1$s: %2$s</string>
+</resources>

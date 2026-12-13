@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer Glow / Background Ring -->
+    <item>
+        <shape
+            android:shape="ring"
+            android:innerRadiusRatio="2.5"
+            android:thickness="12dp"
+            android:useLevel="false">
+            <solid android:color="?attr/colorPrimaryContainer" />
+        </shape>
+    </item>
+
+    <!-- Progress Ring -->
+    <item>
+        <rotate
+            android:fromDegrees="270"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="270">
+            <shape
+                android:shape="ring"
+                android:innerRadiusRatio="2.5"
+                android:thickness="12dp"
+                android:useLevel="true">
+                <solid android:color="?attr/colorPrimary" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>

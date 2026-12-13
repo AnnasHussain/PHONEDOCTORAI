@@ -1,0 +1,4 @@
+# Offline Smart Analysis
+The supplied TFLite asset was empty. Replaced with a bundled, already-trained 5–12–8–1 neural regressor (scikit-learn MLP), exported as frozen Java weights. No runtime training, network, chatbot, or native ML dependency. This is a newly trained model, not a downloaded third-party pretrained model. Training uses 10,000 synthetic operating-condition samples and 2,000 held-out synthetic samples; it is not validated on real hardware failures. The score estimates current operating conditions, not physical battery health or hardware integrity. The existing rules remain as a fallback and safety overlay. Reproduce with Python, numpy and scikit-learn: `python model_training/train.py`.
+
+Android SDK/device unavailable in editing environment; Gradle build and device functionality must be verified in Android Studio. Existing features retained; no claim of full device testing.
