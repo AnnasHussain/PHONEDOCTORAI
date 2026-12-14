@@ -1,3 +1,5 @@
+
+
 package com.example.phonedoctorai.ai;
 
 import android.content.Context;
@@ -46,22 +48,19 @@ public class OfflineSmartAdvisor {
         }
     }
 
-
-
     /**
      * Performs a full device health analysis using both ML and heuristic rules.
      */
     public static AnalysisResult analyze(Context context, DeviceMetrics metrics) {
 
-
         List<Advice> advices = getAdvicesForMetrics(context, metrics);
-        
+
         // 1. ML Inference Score (if model available)
         float mlScore = runInference(context, metrics);
-        
+
         // 2. Heuristic Engine Score
         int heuristicScore = DiagnosticUtils.calculateHealthScore(context, metrics);
-        
+
         // 3. Primary ML score, rules fallback
         int finalScore;
         if (mlScore >= 0) {
@@ -69,14 +68,14 @@ public class OfflineSmartAdvisor {
         } else {
             finalScore = heuristicScore;
         }
-        
-        
+
         finalScore = Math.max(0, Math.min(100, finalScore));
         String grade = DiagnosticUtils.getHealthGrade(context, finalScore);
 
         String mlMetadata = null;
         if (mlScore >= 0) {
-            mlMetadata = String.format(java.util.Locale.US, "{\"model\":\"%s\", \"score\":%.2f}", "frozen_mlp_health_v1", mlScore);
+            mlMetadata = String.format(java.util.Locale.US, "{\"model\":\"%s\", \"version\":\"%s\", \"arch\":\"%s\", \"score\":%.2f}",
+                AIModelManager.MODEL_NAME, AIModelManager.MODEL_VERSION, AIModelManager.ARCHITECTURE, mlScore);
         }
 
         if (advices.isEmpty()) {
@@ -91,15 +90,46 @@ public class OfflineSmartAdvisor {
 
     private static float runInference(Context context, DeviceMetrics m) {
         try {
-            if (m.getTotalRam() <= 0 || m.getTotalStorage() <= 0 || m.getBatteryLevel() < 0 || m.getThermalStatus() < 0 || !Float.isFinite(m.getBatteryTemp())) return -1;
-            boolean charging = "Charging".equalsIgnoreCase(m.getBatteryStatus()) || "Full".equalsIgnoreCase(m.getBatteryStatus());
-            return (float)(100 * AIModelManager.predict(new double[]{m.getBatteryLevel()/100.0, m.getBatteryTemp()/60.0, 1-m.getAvailableRam()/(double)m.getTotalRam(), 1-m.getAvailableStorage()/(double)m.getTotalStorage(), Math.max(0,m.getThermalStatus())/6.0}));
-        } catch (RuntimeException | LinkageError e) { android.util.Log.w("PhoneDoctorAI", "ML unavailable", e); return -1; }
+            // Metrics validation
+            if (m.getTotalRam() <= 0 || m.getTotalStorage() <= 0) return -1;
+
+            // Prepare 7 features for MLP
+            // 0: Battery Level (0.0 - 1.0)
+            double batLvl = Math.max(0, Math.min(100, m.getBatteryLevel())) / 100.0;
+
+            // 1: Battery Temp (0.0 - 1.0, normalized where 60C is 1.0)
+            double batTemp = Math.max(0, Math.min(60, m.getBatteryTemp())) / 60.0;
+
+            // 2: RAM Usage (0.0 - 1.0)
+            double ramUsage = 1.0 - (m.getAvailableRam() / (double) m.getTotalRam());
+
+            // 3: Storage Usage (0.0 - 1.0)
+            double stoUsage = 1.0 - (m.getAvailableStorage() / (double) m.getTotalStorage());
+
+            // 4: CPU Usage (0.0 - 1.0)
+            double cpuUsage = Math.max(0, Math.min(100, m.getCpuUsage())) / 100.0;
+
+            // 5: Thermal Status (0.0 - 1.0, normalized where status 5+ is 1.0)
+            double thermal = Math.max(0, Math.min(5, m.getThermalStatus())) / 5.0;
+
+            // 6: Battery Health (0.0 - 1.0, based on Android constants)
+            // BatteryManager.BATTERY_HEALTH_GOOD = 2
+            double batHealth = (m.getBatteryHealth() == 2) ? 1.0 : 0.5;
+
+            double[] inputs = {batLvl, batTemp, ramUsage, stoUsage, cpuUsage, thermal, batHealth};
+
+            double prediction = AIModelManager.predict(inputs);
+            return (float) (prediction * 100.0);
+
+        } catch (Exception e) {
+            android.util.Log.e("PhoneDoctorAI", "ML Inference failed", e);
+            return -1;
+        }
     }
 
     public static List<Advice> getAdvicesForMetrics(Context context, DeviceMetrics metrics) {
         List<Advice> advices = new ArrayList<>();
-        
+
         // 1. Battery Analysis
         boolean isCharging = "Charging".equalsIgnoreCase(metrics.getBatteryStatus()) || "Full".equalsIgnoreCase(metrics.getBatteryStatus());
         if (metrics.getBatteryLevel() >= 0 && metrics.getBatteryLevel() < 20 && !isCharging) {
@@ -108,16 +138,25 @@ public class OfflineSmartAdvisor {
                     context.getString(R.string.ai_advice_low_battery_desc),
                     "CRITICAL", "FIX_BATTERY"));
         }
+
         if (metrics.getBatteryTemp() > 45) {
             advices.add(new Advice(
                     context.getString(R.string.ai_advice_overheat_title),
-                    context.getString(R.string.ai_advice_overheat_desc),
+                    "Device temperature is critical (" + metrics.getBatteryTemp() + "°C). This can damage hardware and reduce performance.",
                     "CRITICAL", "FIX_THERMAL"));
         } else if (metrics.getBatteryTemp() > 40) {
             advices.add(new Advice(
                     context.getString(R.string.ai_advice_warm_battery_title),
-                    context.getString(R.string.ai_advice_warm_battery_desc),
+                    "Battery is warm (" + metrics.getBatteryTemp() + "°C). Consider closing heavy apps.",
                     "WARNING", "FIX_THERMAL"));
+        }
+
+        if (metrics.getBatteryHealth() != android.os.BatteryManager.BATTERY_HEALTH_GOOD &&
+            metrics.getBatteryHealth() != android.os.BatteryManager.BATTERY_HEALTH_UNKNOWN) {
+             advices.add(new Advice(
+                    "Battery Health Degraded",
+                    "Android system reports non-optimal battery health status. Consider a battery replacement if performance is poor.",
+                    "WARNING", "FIX_BATTERY"));
         }
 
         // 2. RAM Analysis
@@ -126,12 +165,12 @@ public class OfflineSmartAdvisor {
             if (ramUsage > 90) {
                 advices.add(new Advice(
                         context.getString(R.string.ai_advice_high_ram_title),
-                        context.getString(R.string.ai_advice_high_ram_desc),
+                        String.format(java.util.Locale.US, "Extremely high memory usage (%.1f%%). Device may lag or crash apps.", ramUsage),
                         "CRITICAL", "FIX_RAM"));
             } else if (ramUsage > 75) {
                 advices.add(new Advice(
                         context.getString(R.string.ai_advice_mod_ram_title),
-                        context.getString(R.string.ai_advice_mod_ram_desc),
+                        String.format(java.util.Locale.US, "Memory usage is high (%.1f%%). Close background apps to improve responsiveness.", ramUsage),
                         "WARNING", "FIX_RAM"));
             }
         }
@@ -142,12 +181,12 @@ public class OfflineSmartAdvisor {
             if (storageUsage > 95) {
                 advices.add(new Advice(
                         context.getString(R.string.ai_advice_storage_full_title),
-                        context.getString(R.string.ai_advice_storage_full_desc),
+                        String.format(java.util.Locale.US, "Storage is almost full (%.1f%%). System updates and app performance may be affected.", storageUsage),
                         "CRITICAL", "FIX_STORAGE"));
             } else if (storageUsage > 85) {
                 advices.add(new Advice(
                         context.getString(R.string.ai_advice_low_storage_title),
-                        context.getString(R.string.ai_advice_low_storage_desc),
+                        String.format(java.util.Locale.US, "Storage is running low (%.1f%%). Consider deleting unused media or apps.", storageUsage),
                         "WARNING", "FIX_STORAGE"));
             }
         }
@@ -155,11 +194,24 @@ public class OfflineSmartAdvisor {
         // 4. Thermal Analysis (Android Q+)
         if (metrics.getThermalStatus() >= 3) { // THERMAL_STATUS_SEVERE or higher
             advices.add(new Advice(
-                    context.getString(R.string.ai_advice_thermal_title),
-                    context.getString(R.string.ai_advice_thermal_desc),
+                    "Severe Thermal Throttling",
+                    "System is actively throttling performance to cool down. Stop all heavy activities immediately.",
                     "CRITICAL", "FIX_THERMAL"));
+        } else if (metrics.getThermalStatus() >= 1) {
+             advices.add(new Advice(
+                    "Moderate Thermal Load",
+                    "Device is starting to warm up. Performance might be slightly adjusted by the system.",
+                    "WARNING", "FIX_THERMAL"));
         }
-        
+
+        // 5. CPU Analysis
+        if (metrics.getCpuUsage() > 85) {
+            advices.add(new Advice(
+                    "High CPU Activity",
+                    String.format(java.util.Locale.US, "CPU usage is at %.1f%%. This drains battery and increases heat.", metrics.getCpuUsage()),
+                    "WARNING", "FIX_RAM"));
+        }
+
         return advices;
     }
 }
