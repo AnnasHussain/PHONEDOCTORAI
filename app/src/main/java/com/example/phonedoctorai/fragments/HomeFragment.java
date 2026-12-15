@@ -1,3 +1,4 @@
+
 package com.example.phonedoctorai.fragments;
 
 import android.os.Build;
@@ -97,7 +98,7 @@ public class HomeFragment extends Fragment {
             androidx.navigation.Navigation.findNavController(v).navigate(R.id.thermalFragment));
             
         binding.btnFullDiagnostic.setOnClickListener(v -> 
-            androidx.navigation.Navigation.findNavController(v).navigate(R.id.fullDiagnosticFragment));
+            androidx.navigation.Navigation.findNavController(v).navigate(R.id.nav_ai_analysis));
     }
 
     private void updateLiveVitals() {
