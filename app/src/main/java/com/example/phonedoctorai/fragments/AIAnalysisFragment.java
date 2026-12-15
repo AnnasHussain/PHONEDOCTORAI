@@ -1,3 +1,4 @@
+
 package com.example.phonedoctorai.fragments;
 
 import android.content.Context;
@@ -23,20 +24,25 @@ import com.example.phonedoctorai.databinding.FragmentAiAnalysisBinding;
 import com.example.phonedoctorai.models.DeviceMetrics;
 import com.example.phonedoctorai.utils.DiagnosticUtils;
 
+import com.example.phonedoctorai.ai.SmartScanEngine;
+import com.example.phonedoctorai.database.AppDatabase;
+import com.example.phonedoctorai.database.entity.DiagnosticReport;
+import com.example.phonedoctorai.databinding.FragmentAiAnalysisBinding;
+import com.example.phonedoctorai.models.DeviceMetrics;
+import com.example.phonedoctorai.utils.DiagnosticUtils;
+
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class AIAnalysisFragment extends Fragment {
 
     private FragmentAiAnalysisBinding binding;
-    private ExecutorService executorService;
+    private SmartScanEngine scanEngine;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        executorService = Executors.newSingleThreadExecutor();
         binding = FragmentAiAnalysisBinding.inflate(inflater, container, false);
+        scanEngine = new SmartScanEngine(requireContext());
         return binding.getRoot();
     }
 
@@ -50,7 +56,7 @@ public class AIAnalysisFragment extends Fragment {
     private void startOfflineAnalysis() {
         binding.pbAI.setVisibility(View.VISIBLE);
         binding.btnRunAI.setEnabled(false);
-        binding.tvAIStatus.setText(R.string.ai_scanning_hardware);
+        binding.tvAIStatus.setText("Starting...");
         binding.tvHealthScore.setText(R.string.ai_health_score_empty);
         binding.pbHealthScore.setProgress(0);
         binding.llRecommendations.removeAllViews();
@@ -62,37 +68,54 @@ public class AIAnalysisFragment extends Fragment {
         binding.vScanLine.setVisibility(View.VISIBLE);
         binding.vScanLine.startAnimation(android.view.animation.AnimationUtils.loadAnimation(getContext(), R.anim.scan_line));
 
-        final Context context = requireContext().getApplicationContext();
-        final FragmentAiAnalysisBinding active = binding;
-        executorService.execute(() -> {
-            try {
-                DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
-                OfflineSmartAdvisor.AnalysisResult result = OfflineSmartAdvisor.analyze(context, metrics);
-                saveReportToDatabase(context, result, metrics);
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    if (binding != active) return;
-                    stopLoading(); updateUI(result);
-                });
-            } catch (Exception | LinkageError e) {
-                android.util.Log.e("PhoneDoctorAI", "Analysis failed", e);
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    if(binding != active) return;
-                    stopLoading(); binding.tvAIMessage.setText("Analysis failed. Please retry.");
-                });
+        scanEngine.startScan(new SmartScanEngine.ScanCallback() {
+            @Override
+            public void onProgressUpdate(int stage, int percentage, String message) {
+                if (binding == null) return;
+                binding.tvAIStatus.setText(message);
+                binding.pbHealthScore.setProgress(percentage);
+            }
+
+            @Override
+            public void onScanFinished(DeviceMetrics metrics, OfflineSmartAdvisor.AnalysisResult result) {
+                if (binding == null) return;
+                stopLoading();
+                updateUI(result);
+            }
+
+            @Override
+            public void onScanFailed(String error) {
+                if (binding == null) return;
+                stopLoading();
+                binding.tvAIMessage.setText("Analysis failed: " + error);
             }
         });
     }
-    private void stopLoading(){
-        binding.flGaugeContainer.clearAnimation(); binding.vScanLine.clearAnimation();
-        binding.vScanLine.setVisibility(View.GONE); binding.pbAI.setVisibility(View.GONE); binding.btnRunAI.setEnabled(true);
+
+    private void stopLoading() {
+        binding.flGaugeContainer.clearAnimation();
+        binding.vScanLine.clearAnimation();
+        binding.vScanLine.setVisibility(View.GONE);
+        binding.pbAI.setVisibility(View.GONE);
+        binding.btnRunAI.setEnabled(true);
     }
 
     private void updateUI(OfflineSmartAdvisor.AnalysisResult result) {
         binding.pbAI.setVisibility(View.GONE);
         binding.btnRunAI.setEnabled(true);
         binding.tvHealthScore.setText(getString(R.string.ai_health_score_format, result.healthScore));
-        binding.pbHealthScore.setProgress(result.healthScore);
+
+        // Animate progress
+        android.animation.ObjectAnimator.ofInt(binding.pbHealthScore, "progress", 0, result.healthScore)
+                .setDuration(1000)
+                .start();
+
         binding.tvAIStatus.setText(result.grade);
+
+        // Model Transparency Info
+        binding.tvModelName.setText(com.example.phonedoctorai.ai.AIModelManager.MODEL_NAME);
+        binding.tvModelArch.setText(com.example.phonedoctorai.ai.AIModelManager.ARCHITECTURE);
+        binding.cvModelInfo.setVisibility(View.VISIBLE);
 
         // Set status color and Gauge animation
         int statusColor = DiagnosticUtils.getHealthColor(requireContext(), result.healthScore);
@@ -108,8 +131,10 @@ public class AIAnalysisFragment extends Fragment {
                 addAdviceCard(advice);
             }
         }
-        int findingsCount = (result.advices != null && !(result.advices.size() == 1 && "OPTIMAL".equalsIgnoreCase(result.advices.get(0).severity))) 
+
+        int findingsCount = (result.advices != null && !(result.advices.size() == 1 && "OPTIMAL".equalsIgnoreCase(result.advices.get(0).severity)))
                 ? result.advices.size() : 0;
+
         binding.tvAIMessage.setText(getString(R.string.ai_analysis_complete, findingsCount) + "\n" + (result.mlMetadata != null ? "Offline trained MLP prediction" : "Rules-only fallback") + " • Operating condition estimate");
     }
 
@@ -126,7 +151,7 @@ public class AIAnalysisFragment extends Fragment {
         int color = ContextCompat.getColor(requireContext(), R.color.status_optimal);
         if ("WARNING".equalsIgnoreCase(advice.severity)) color = ContextCompat.getColor(requireContext(), R.color.status_warning);
         else if ("CRITICAL".equalsIgnoreCase(advice.severity)) color = ContextCompat.getColor(requireContext(), R.color.status_critical);
-        
+
         indicator.setBackgroundColor(color);
 
         if (!"NONE".equals(advice.actionType)) {
@@ -138,53 +163,35 @@ public class AIAnalysisFragment extends Fragment {
     }
 
     private void handleFixAction(String actionType) {
-        try { switch (actionType) {
-            case "FIX_BATTERY":
-                // Open Battery Settings
-                startActivity(new android.content.Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS));
-                break;
-            case "FIX_STORAGE":
-                // Open Storage Settings
-                startActivity(new android.content.Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS));
-                break;
-            case "FIX_RAM":
-                // Show a dialog or toast about clearing background apps
-                android.widget.Toast.makeText(getContext(), "Please close background apps to free up RAM.", android.widget.Toast.LENGTH_LONG).show();
-                break;
-            case "FIX_THERMAL":
-                // Advice on cooling down
-                android.widget.Toast.makeText(getContext(), "Stop heavy tasks and remove case to cool down device.", android.widget.Toast.LENGTH_LONG).show();
-                break;
-        } } catch (android.content.ActivityNotFoundException e) { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); }
-    }
-
-    private void saveReportToDatabase(Context context, OfflineSmartAdvisor.AnalysisResult result, DeviceMetrics m) {
-            
-            DiagnosticReport report = new DiagnosticReport();
-            report.setBatteryLevel(m.getBatteryLevel());
-            report.setBatteryStatus(m.getBatteryStatus());
-            report.setBatteryTemp(m.getBatteryTemp());
-            report.setAvailableRam(m.getAvailableRam());
-            report.setTotalRam(m.getTotalRam());
-            report.setAvailableStorage(m.getAvailableStorage());
-            report.setTotalStorage(m.getTotalStorage());
-            report.setThermalStatus(m.getThermalStatus());
-            report.setNetworkType(m.getNetworkType());
-            
-            int score = result.healthScore;
-            report.setHealthStatus(result.grade);
-            report.setHealthScore(score);
-            report.setBatteryHealth(m.getBatteryHealth());
-            report.setBatteryCycleCount(m.getBatteryCycleCount());
-            report.setCpuUsage(m.getCpuUsage());
-            report.setMlMetadata(result.mlMetadata);
-            
-            AppDatabase.getDatabase(context).diagnosticDao().insertReport(report);
+        try {
+            switch (actionType) {
+                case "FIX_BATTERY":
+                    // Open Battery Settings
+                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS));
+                    break;
+                case "FIX_STORAGE":
+                    // Open Storage Settings
+                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS));
+                    break;
+                case "FIX_RAM":
+                    // Show a dialog or toast about clearing background apps
+                    android.widget.Toast.makeText(getContext(), "Please close background apps to free up RAM.", android.widget.Toast.LENGTH_LONG).show();
+                    break;
+                case "FIX_THERMAL":
+                    // Advice on cooling down
+                    android.widget.Toast.makeText(getContext(), "Stop heavy tasks and remove case to cool down device.", android.widget.Toast.LENGTH_LONG).show();
+                    break;
+            }
+        } catch (android.content.ActivityNotFoundException e) {
+            startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS));
+        }
     }
 
     @Override
     public void onDestroyView() {
-        executorService.shutdownNow();
+        if (scanEngine != null) {
+            scanEngine.shutdown();
+        }
         super.onDestroyView();
         binding = null;
     }
