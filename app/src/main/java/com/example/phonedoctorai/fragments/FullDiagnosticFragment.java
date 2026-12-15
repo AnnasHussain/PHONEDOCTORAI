@@ -1,5 +1,3 @@
-
-
 package com.example.phonedoctorai.fragments;
 
 import android.content.Context;
