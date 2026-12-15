@@ -1,11 +1,12 @@
+
+
 package com.example.phonedoctorai.fragments;
 
 import android.content.Context;
 import com.example.phonedoctorai.ai.OfflineSmartAdvisor;
+import com.example.phonedoctorai.ai.SmartScanEngine;
 import com.example.phonedoctorai.database.AppDatabase;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,28 +15,25 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
-import com.example.phonedoctorai.database.entity.DiagnosticReport;
 import com.example.phonedoctorai.databinding.FragmentFullDiagnosticBinding;
 import com.example.phonedoctorai.models.DeviceMetrics;
 import com.example.phonedoctorai.utils.DiagnosticUtils;
 import com.example.phonedoctorai.viewmodels.DiagnosticViewModel;
 
 import com.example.phonedoctorai.R;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class FullDiagnosticFragment extends Fragment {
 
     private FragmentFullDiagnosticBinding binding;
     private DiagnosticViewModel viewModel;
-    private ExecutorService executorService;
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private SmartScanEngine scanEngine;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentFullDiagnosticBinding.inflate(inflater, container, false);
         viewModel = new ViewModelProvider(this).get(DiagnosticViewModel.class);
+        scanEngine = new SmartScanEngine(requireContext());
         return binding.getRoot();
     }
 
@@ -43,7 +41,6 @@ public class FullDiagnosticFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         view.startAnimation(android.view.animation.AnimationUtils.loadAnimation(getContext(), R.anim.fade_in_up));
-        executorService = Executors.newSingleThreadExecutor();
         
         binding.btnViewFullReport.setOnClickListener(v -> 
             Navigation.findNavController(v).navigate(R.id.nav_reports));
@@ -52,61 +49,41 @@ public class FullDiagnosticFragment extends Fragment {
     }
 
     private void startDiagnostic() {
-        Context context = getContext();
-        if (context == null || binding == null) return;
+        if (binding == null) return;
         
         binding.progressBar.setProgress(0);
-        binding.tvStatus.setText(R.string.diag_initializing);
+        binding.resultsContainer.setVisibility(View.GONE);
 
-        final FragmentFullDiagnosticBinding active = binding;
-        executorService.execute(() -> {
-            try {
-                Context appContext = context.getApplicationContext();
-                DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(appContext);
-                OfflineSmartAdvisor.AnalysisResult result = OfflineSmartAdvisor.analyze(appContext, metrics);
-                saveReport(metrics, appContext, result);
-                mainHandler.post(() -> {
-                    if(binding != active) return;
-                    binding.progressBar.setProgress(100);
-                    binding.tvStatus.setText("Complete • " + result.healthScore + "% • " + result.grade + "\n" + (result.mlMetadata != null ? "Offline trained MLP" : "Heuristic fallback"));
-                    showResults(metrics);
-                    binding.scanAdvice.removeAllViews();
-                    for(OfflineSmartAdvisor.Advice advice:result.advices){
-                        View card=getLayoutInflater().inflate(R.layout.item_advice_card,binding.scanAdvice,false);
-                        ((android.widget.TextView)card.findViewById(R.id.tvAdviceTitle)).setText(advice.severity + " • " + advice.title);
-                        ((android.widget.TextView)card.findViewById(R.id.tvAdviceDesc)).setText(advice.description);
-                        card.findViewById(R.id.btnFix).setVisibility(View.GONE);
-                        binding.scanAdvice.addView(card);
-                    }
+        scanEngine.startScan(new SmartScanEngine.ScanCallback() {
+            @Override
+            public void onProgressUpdate(int stage, int percentage, String message) {
+                if (binding == null) return;
+                binding.progressBar.setProgress(percentage);
+                binding.tvStatus.setText(message);
+                binding.tvProgressSubtext.setText("Stage " + stage + "/14");
+            }
+
+            @Override
+            public void onScanFinished(DeviceMetrics metrics, OfflineSmartAdvisor.AnalysisResult result) {
+                if (binding == null) return;
+                binding.tvStatus.setText("Scan Complete • " + result.healthScore + "% • " + result.grade);
+                binding.tvProgressSubtext.setText(result.mlMetadata != null ? "Offline trained MLP active" : "Heuristic fallback");
+                showResults(metrics, result);
+            }
+
+            @Override
+            public void onScanFailed(String error) {
+                if (binding == null) return;
+                binding.tvStatus.setText("Scan failed: " + error);
+                binding.tvStatus.setOnClickListener(v -> {
+                    binding.tvStatus.setOnClickListener(null);
+                    startDiagnostic();
                 });
-            } catch(Exception | LinkageError e){
-                android.util.Log.e("PhoneDoctorAI","Scan failed",e);
-                mainHandler.post(() -> {if(binding != active)return; binding.progressBar.setProgress(0); binding.tvStatus.setText("Scan failed. Tap to retry."); binding.tvStatus.setOnClickListener(v->{binding.tvStatus.setOnClickListener(null);startDiagnostic();});});
             }
         });
     }
 
-    private void saveReport(DeviceMetrics metrics, Context context, OfflineSmartAdvisor.AnalysisResult result) {
-        DiagnosticReport report = new DiagnosticReport();
-        report.setBatteryLevel(metrics.getBatteryLevel());
-        report.setBatteryStatus(metrics.getBatteryStatus());
-        report.setBatteryTemp(metrics.getBatteryTemp());
-        report.setAvailableStorage(metrics.getAvailableStorage());
-        report.setTotalStorage(metrics.getTotalStorage());
-        report.setAvailableRam(metrics.getAvailableRam());
-        report.setTotalRam(metrics.getTotalRam());
-        report.setNetworkType(metrics.getNetworkType());
-        report.setThermalStatus(metrics.getThermalStatus());
-        
-        int score = result.healthScore;
-        report.setHealthScore(score);
-        report.setHealthStatus(viewModel.getHealthStatusFromScore(score));
-        
-        report.setMlMetadata(result.mlMetadata);
-        AppDatabase.getDatabase(context).diagnosticDao().insertReport(report);
-    }
-
-    private void showResults(DeviceMetrics metrics) {
+    private void showResults(DeviceMetrics metrics, OfflineSmartAdvisor.AnalysisResult result) {
         binding.resultsContainer.setVisibility(View.VISIBLE);
         
         String batteryText = getString(R.string.diag_result_battery) + ": " + metrics.getBatteryLevel() + "% (" + metrics.getBatteryStatus() + ")";
@@ -127,12 +104,28 @@ public class FullDiagnosticFragment extends Fragment {
         String networkText = getString(R.string.diag_result_network) + ": " +
                 (metrics.isNetworkConnected() ? metrics.getNetworkType() : getString(R.string.sensor_data_na));
         binding.btnNetworkResult.setText(networkText);
+
+        binding.scanAdvice.removeAllViews();
+        for (OfflineSmartAdvisor.Advice advice : result.advices) {
+            View card = getLayoutInflater().inflate(R.layout.item_advice_card, binding.scanAdvice, false);
+            ((android.widget.TextView) card.findViewById(R.id.tvAdviceTitle)).setText(advice.title);
+            ((android.widget.TextView) card.findViewById(R.id.tvAdviceDesc)).setText(advice.description);
+            
+            View indicator = card.findViewById(R.id.statusIndicator);
+            int color = getContext().getColor(R.color.status_optimal);
+            if ("WARNING".equalsIgnoreCase(advice.severity)) color = getContext().getColor(R.color.status_warning);
+            else if ("CRITICAL".equalsIgnoreCase(advice.severity)) color = getContext().getColor(R.color.status_critical);
+            indicator.setBackgroundColor(color);
+
+            card.findViewById(R.id.btnFix).setVisibility(View.GONE);
+            binding.scanAdvice.addView(card);
+        }
     }
 
     @Override
     public void onDestroyView() {
-        if (executorService != null) {
-            executorService.shutdownNow();
+        if (scanEngine != null) {
+            scanEngine.shutdown();
         }
         super.onDestroyView();
         binding = null;
