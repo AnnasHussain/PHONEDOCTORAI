@@ -90,6 +90,20 @@
                             android:textAllCaps="true"
                             android:letterSpacing="0.05"
                             android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/badgeAccel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="PENDING"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+
                         <TextView
                             android:id="@+id/tvAccelData"
                             android:layout_width="wrap_content"
@@ -137,6 +151,20 @@
                             android:textAllCaps="true"
                             android:letterSpacing="0.05"
                             android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/badgeGyro"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="PENDING"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+
                         <TextView
                             android:id="@+id/tvGyroData"
                             android:layout_width="wrap_content"
@@ -165,12 +193,11 @@
                     android:layout_marginEnd="6dp"
                     style="@style/Widget.App.CardView">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <LinearLayout
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_height="wrap_content">
                         <ImageView
+                            android:id="@+id/ivProximityIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_cpu_stroke"
@@ -181,12 +208,26 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/ivProximityIcon"
                             android:text="@string/sensor_proximity"
                             android:textColor="@color/status_warning"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textAllCaps="true" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badgeProximity"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+
+                            android:layout_alignParentEnd="true"
+                            android:text="WAIT"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+                    </RelativeLayout>
                     <TextView android:id="@+id/tvProximity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="--" android:textColor="?attr/android:textColorPrimary" android:textSize="15sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -198,12 +239,11 @@
                     android:layout_marginStart="6dp"
                     style="@style/Widget.App.CardView">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <LinearLayout
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_height="wrap_content">
                         <ImageView
+                            android:id="@+id/ivLightIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_cpu_stroke"
@@ -214,12 +254,25 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/ivLightIcon"
                             android:text="@string/sensor_light"
                             android:textColor="@color/accent_cyan"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textAllCaps="true" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badgeLight"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="WAIT"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+                    </RelativeLayout>
                     <TextView android:id="@+id/tvLight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="--" android:textColor="?attr/android:textColorPrimary" android:textSize="15sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -239,12 +292,11 @@
                     android:layout_marginEnd="6dp"
                     style="@style/Widget.App.CardView">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <LinearLayout
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_height="wrap_content">
                         <ImageView
+                            android:id="@+id/ivMagIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_cpu_stroke"
@@ -255,12 +307,25 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/ivMagIcon"
                             android:text="@string/sensor_mag"
                             android:textColor="?attr/colorPrimary"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textAllCaps="true" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badgeMag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="WAIT"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+                    </RelativeLayout>
                     <TextView android:id="@+id/tvMagData" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="--" android:textColor="?attr/android:textColorPrimary" android:textSize="15sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -272,12 +337,11 @@
                     android:layout_marginStart="6dp"
                     style="@style/Widget.App.CardView">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <LinearLayout
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_height="wrap_content">
                         <ImageView
+                            android:id="@+id/ivBaroIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_cpu_stroke"
@@ -288,12 +352,25 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/ivBaroIcon"
                             android:text="@string/sensor_baro"
                             android:textColor="@color/accent_cyan"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textAllCaps="true" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badgeBaro"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="WAIT"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+                    </RelativeLayout>
                     <TextView android:id="@+id/tvBaroData" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="--" android:textColor="?attr/android:textColorPrimary" android:textSize="15sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -313,12 +390,11 @@
                     android:layout_marginEnd="6dp"
                     style="@style/Widget.App.CardView">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <LinearLayout
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_height="wrap_content">
                         <ImageView
+                            android:id="@+id/ivStepsIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_cpu_stroke"
@@ -329,12 +405,25 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/ivStepsIcon"
                             android:text="@string/sensor_steps"
                             android:textColor="?attr/colorPrimary"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textAllCaps="true" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badgeSteps"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="WAIT"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+                    </RelativeLayout>
                     <TextView android:id="@+id/tvStepsData" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="--" android:textColor="?attr/android:textColorPrimary" android:textSize="15sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -346,12 +435,12 @@
                     android:layout_marginStart="6dp"
                     style="@style/Widget.App.CardView">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <LinearLayout
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_height="wrap_content">
+
                         <ImageView
+                            android:id="@+id/ivHeartIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_cpu_stroke"
@@ -362,12 +451,25 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/ivHeartIcon"
                             android:text="@string/sensor_heart"
                             android:textColor="@color/status_critical"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textAllCaps="true" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badgeHeart"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:text="WAIT"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:background="@drawable/bg_status_badge"
+                            android:alpha="0.8"/>
+                    </RelativeLayout>
                     <TextView android:id="@+id/tvHeartData" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="--" android:textColor="?attr/android:textColorPrimary" android:textSize="15sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -474,3 +576,4 @@
     </androidx.core.widget.NestedScrollView>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
