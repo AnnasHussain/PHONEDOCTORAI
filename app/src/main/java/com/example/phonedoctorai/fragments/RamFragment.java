@@ -1,3 +1,4 @@
+
 package com.example.phonedoctorai.fragments;
 
 import android.app.ActivityManager;
@@ -35,33 +36,44 @@ public class RamFragment extends Fragment {
 
     private void updateRamInfo() {
         if (!isAdded() || binding == null) return;
-        
-        DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(requireContext());
 
-        long total = metrics.getTotalRam();
-        long available = metrics.getAvailableRam();
-        long used = total - available;
-        int usedPercent = (int) ((used / (float) total) * 100);
+        new Thread(() -> {
+            Context context = getContext();
+            if (context == null) return;
 
-        binding.tvRamUsagePercent.setText(usedPercent + "%");
-        binding.progressRam.setProgress(usedPercent);
+            DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
 
-        binding.layoutTotal.tvLabel.setText(R.string.ram_label_total);
-        binding.layoutTotal.tvValue.setText(DiagnosticUtils.formatSize(total));
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    if (binding == null || !isAdded()) return;
 
-        binding.layoutAvailable.tvLabel.setText(R.string.ram_label_available);
-        binding.layoutAvailable.tvValue.setText(DiagnosticUtils.formatSize(available));
+                    long total = metrics.getTotalRam();
+                    long available = metrics.getAvailableRam();
+                    long used = total - available;
+                    int usedPercent = total > 0 ? (int) ((used / (float) total) * 100) : 0;
 
-        binding.layoutUsed.tvLabel.setText(R.string.ram_label_used);
-        binding.layoutUsed.tvValue.setText(DiagnosticUtils.formatSize(used));
+                    binding.tvRamUsagePercent.setText(usedPercent + "%");
+                    binding.progressRam.setProgress(usedPercent);
 
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        ActivityManager activityManager = (ActivityManager) requireContext().getSystemService(Context.ACTIVITY_SERVICE);
-        if (activityManager != null) {
-            activityManager.getMemoryInfo(mi);
-            binding.layoutThreshold.tvLabel.setText(R.string.ram_label_threshold);
-            binding.layoutThreshold.tvValue.setText(DiagnosticUtils.formatSize(mi.threshold));
-        }
+                    binding.layoutTotal.tvLabel.setText(R.string.ram_label_total);
+                    binding.layoutTotal.tvValue.setText(DiagnosticUtils.formatSize(total));
+
+                    binding.layoutAvailable.tvLabel.setText(R.string.ram_label_available);
+                    binding.layoutAvailable.tvValue.setText(DiagnosticUtils.formatSize(available));
+
+                    binding.layoutUsed.tvLabel.setText(R.string.ram_label_used);
+                    binding.layoutUsed.tvValue.setText(DiagnosticUtils.formatSize(used));
+
+                    android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                    android.app.ActivityManager activityManager = (android.app.ActivityManager) requireContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
+                    if (activityManager != null) {
+                        activityManager.getMemoryInfo(mi);
+                        binding.layoutThreshold.tvLabel.setText(R.string.ram_label_threshold);
+                        binding.layoutThreshold.tvValue.setText(DiagnosticUtils.formatSize(mi.threshold));
+                    }
+                });
+            }
+        }).start();
     }
 
     @Override
