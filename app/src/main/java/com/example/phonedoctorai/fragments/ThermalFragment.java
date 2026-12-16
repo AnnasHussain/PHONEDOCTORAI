@@ -1,5 +1,7 @@
+
 package com.example.phonedoctorai.fragments;
 
+import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -55,57 +57,68 @@ public class ThermalFragment extends Fragment {
 
     private void updateThermalInfo() {
         if (!isAdded() || binding == null) return;
-        
-        DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(requireContext());
 
-        binding.tvBatteryTemp.setText(getString(R.string.vital_temp_format, metrics.getBatteryTemp()));
+        new Thread(() -> {
+            Context context = getContext();
+            if (context == null) return;
 
-        String thermalStatus = getString(R.string.thermal_normal);
-        String recommendation = getString(R.string.thermal_advice_normal);
-        int statusColor = ContextCompat.getColor(requireContext(), R.color.status_optimal);
+            DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            int status = metrics.getThermalStatus();
-            switch (status) {
-                case PowerManager.THERMAL_STATUS_NONE:
-                    thermalStatus = getString(R.string.thermal_normal);
-                    statusColor = ContextCompat.getColor(requireContext(), R.color.status_optimal);
-                    recommendation = getString(R.string.thermal_advice_normal);
-                    break;
-                case PowerManager.THERMAL_STATUS_LIGHT:
-                case PowerManager.THERMAL_STATUS_MODERATE:
-                    thermalStatus = getString(R.string.thermal_fair);
-                    statusColor = ContextCompat.getColor(requireContext(), R.color.status_warning);
-                    recommendation = getString(R.string.thermal_advice_warm);
-                    break;
-                case PowerManager.THERMAL_STATUS_SEVERE:
-                case PowerManager.THERMAL_STATUS_CRITICAL:
-                case PowerManager.THERMAL_STATUS_EMERGENCY:
-                case PowerManager.THERMAL_STATUS_SHUTDOWN:
-                    thermalStatus = getString(R.string.thermal_critical);
-                    statusColor = ContextCompat.getColor(requireContext(), R.color.status_critical);
-                    recommendation = getString(R.string.thermal_advice_critical);
-                    break;
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    if (binding == null || !isAdded()) return;
+
+                    binding.tvBatteryTemp.setText(getString(R.string.vital_temp_format, metrics.getBatteryTemp()));
+
+                    String thermalStatus = getString(R.string.thermal_normal);
+                    String recommendation = getString(R.string.thermal_advice_normal);
+                    int statusColor = ContextCompat.getColor(requireContext(), R.color.status_optimal);
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        int status = metrics.getThermalStatus();
+                        switch (status) {
+                            case PowerManager.THERMAL_STATUS_NONE:
+                                thermalStatus = getString(R.string.thermal_normal);
+                                statusColor = ContextCompat.getColor(requireContext(), R.color.status_optimal);
+                                recommendation = getString(R.string.thermal_advice_normal);
+                                break;
+                            case PowerManager.THERMAL_STATUS_LIGHT:
+                            case PowerManager.THERMAL_STATUS_MODERATE:
+                                thermalStatus = getString(R.string.thermal_fair);
+                                statusColor = ContextCompat.getColor(requireContext(), R.color.status_warning);
+                                recommendation = getString(R.string.thermal_advice_warm);
+                                break;
+                            case PowerManager.THERMAL_STATUS_SEVERE:
+                            case PowerManager.THERMAL_STATUS_CRITICAL:
+                            case PowerManager.THERMAL_STATUS_EMERGENCY:
+                            case PowerManager.THERMAL_STATUS_SHUTDOWN:
+                                thermalStatus = getString(R.string.thermal_critical);
+                                statusColor = ContextCompat.getColor(requireContext(), R.color.status_critical);
+                                recommendation = getString(R.string.thermal_advice_critical);
+                                break;
+                        }
+                    } else {
+                        // Fallback for older devices using battery temp
+                        float temp = metrics.getBatteryTemp();
+                        if (temp > 45) {
+                            thermalStatus = getString(R.string.thermal_critical);
+                            statusColor = ContextCompat.getColor(requireContext(), R.color.status_critical);
+                            recommendation = getString(R.string.thermal_advice_critical_legacy);
+                        } else if (temp > 38) {
+                            thermalStatus = getString(R.string.thermal_fair);
+                            statusColor = ContextCompat.getColor(requireContext(), R.color.status_warning);
+                            recommendation = getString(R.string.thermal_advice_warm_legacy);
+                        } else {
+                            thermalStatus = getString(R.string.thermal_normal);
+                        }
+                    }
+
+                    binding.tvThermalStatus.setText(thermalStatus);
+                    binding.tvThermalStatus.setTextColor(statusColor);
+                    binding.tvRecommendation.setText(recommendation);
+                });
             }
-        } else {
-            // Fallback for older devices using battery temp
-            float temp = metrics.getBatteryTemp();
-            if (temp > 45) {
-                thermalStatus = getString(R.string.thermal_critical);
-                statusColor = ContextCompat.getColor(requireContext(), R.color.status_critical);
-                recommendation = getString(R.string.thermal_advice_critical_legacy);
-            } else if (temp > 38) {
-                thermalStatus = getString(R.string.thermal_fair);
-                statusColor = ContextCompat.getColor(requireContext(), R.color.status_warning);
-                recommendation = getString(R.string.thermal_advice_warm_legacy);
-            } else {
-                thermalStatus = getString(R.string.thermal_normal);
-            }
-        }
-
-        binding.tvThermalStatus.setText(thermalStatus);
-        binding.tvThermalStatus.setTextColor(statusColor);
-        binding.tvRecommendation.setText(recommendation);
+        }).start();
     }
 
     @Override
