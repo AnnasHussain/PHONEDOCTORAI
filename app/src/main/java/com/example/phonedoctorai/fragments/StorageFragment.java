@@ -1,5 +1,7 @@
+
 package com.example.phonedoctorai.fragments;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,31 +36,42 @@ public class StorageFragment extends Fragment {
     private void updateStorageInfo() {
         if (!isAdded() || binding == null) return;
 
-        DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(requireContext());
+        new Thread(() -> {
+            Context context = getContext();
+            if (context == null) return;
 
-        long total = metrics.getTotalStorage();
-        long available = metrics.getAvailableStorage();
-        long used = total - available;
-        int usedPercent = (int) ((used / (float) total) * 100);
+            DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
 
-        binding.tvUsedPercent.setText(usedPercent + "%");
-        binding.progressStorage.setProgress(usedPercent);
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    if (binding == null || !isAdded()) return;
 
-        binding.layoutTotal.tvLabel.setText(R.string.storage_label_total);
-        binding.layoutTotal.tvValue.setText(DiagnosticUtils.formatSize(total));
+                    long total = metrics.getTotalStorage();
+                    long available = metrics.getAvailableStorage();
+                    long used = total - available;
+                    int usedPercent = total > 0 ? (int) ((used / (float) total) * 100) : 0;
 
-        binding.layoutAvailable.tvLabel.setText(R.string.storage_label_available);
-        binding.layoutAvailable.tvValue.setText(DiagnosticUtils.formatSize(available));
+                    binding.tvUsedPercent.setText(usedPercent + "%");
+                    binding.progressStorage.setProgress(usedPercent);
 
-        binding.layoutUsed.tvLabel.setText(R.string.storage_label_used);
-        binding.layoutUsed.tvValue.setText(DiagnosticUtils.formatSize(used));
+                    binding.layoutTotal.tvLabel.setText(R.string.storage_label_total);
+                    binding.layoutTotal.tvValue.setText(DiagnosticUtils.formatSize(total));
 
-        binding.layoutStatus.tvLabel.setText(R.string.storage_label_status);
-        String status;
-        if (usedPercent > 98) status = getString(R.string.storage_status_critical);
-        else if (usedPercent > 90) status = getString(R.string.storage_status_low);
-        else status = getString(R.string.storage_status_good);
-        binding.layoutStatus.tvValue.setText(status);
+                    binding.layoutAvailable.tvLabel.setText(R.string.storage_label_available);
+                    binding.layoutAvailable.tvValue.setText(DiagnosticUtils.formatSize(available));
+
+                    binding.layoutUsed.tvLabel.setText(R.string.storage_label_used);
+                    binding.layoutUsed.tvValue.setText(DiagnosticUtils.formatSize(used));
+
+                    binding.layoutStatus.tvLabel.setText(R.string.storage_label_status);
+                    String status;
+                    if (usedPercent > 98) status = getString(R.string.storage_status_critical);
+                    else if (usedPercent > 90) status = getString(R.string.storage_status_low);
+                    else status = getString(R.string.storage_status_good);
+                    binding.layoutStatus.tvValue.setText(status);
+                });
+            }
+        }).start();
     }
 
     @Override
