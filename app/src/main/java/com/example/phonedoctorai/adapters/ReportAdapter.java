@@ -40,14 +40,20 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         DiagnosticReport report = reports.get(position);
         holder.binding.tvTimestamp.setText(dateFormat.format(new Date(report.getTimestamp())));
         holder.binding.tvHealthStatus.setText(report.getHealthStatus());
-        
-        String batteryText = holder.itemView.getContext().getString(com.example.phonedoctorai.R.string.diag_result_battery) + ": " + 
-                report.getBatteryLevel() + "% (" + report.getBatteryStatus() + ")";
-        holder.binding.tvBattery.setText(batteryText);
-        
-        String storageText = holder.itemView.getContext().getString(com.example.phonedoctorai.R.string.storage_label_available) + ": " + 
-                DiagnosticUtils.formatSize(report.getAvailableStorage());
-        holder.binding.tvStorage.setText(storageText);
+        holder.binding.tvHealthScore.setText(String.valueOf(report.getHealthScore()));
+
+        int statusColor = DiagnosticUtils.getHealthColor(holder.itemView.getContext(), report.getHealthScore());
+        holder.binding.tvHealthStatus.setTextColor(statusColor);
+        holder.binding.tvHealthScore.setTextColor(statusColor);
+        holder.binding.tvHealthScore.getBackground().setTint(statusColor);
+        holder.binding.tvHealthScore.setTextColor(android.graphics.Color.WHITE);
+
+        String cpuThermal = String.format(Locale.getDefault(), "%.0f%% • %.1f°C", 
+                report.getCpuUsage(), report.getBatteryTemp());
+        holder.binding.tvCpuThermal.setText(cpuThermal);
+
+        holder.binding.tvBattery.setText(String.format(Locale.getDefault(), "%d%%", report.getBatteryLevel()));
+        holder.binding.tvStorage.setText(DiagnosticUtils.formatSize(report.getAvailableStorage()));
     }
 
     @Override
