@@ -1,5 +1,4 @@
 
-
 package com.example.phonedoctorai.ai;
 
 /**
@@ -77,12 +76,15 @@ public final class AIModelManager {
      */
     public static double predict(double[] x) {
         if (x.length != 7) throw new IllegalArgumentException("Seven inputs required");
+
+        // Copy to avoid modifying original array
+        double[] xCopy = new double[7];
         for (int i = 0; i < x.length; i++) {
             if (!Double.isFinite(x[i])) throw new IllegalArgumentException("Invalid input metric at index " + i);
-            x[i] = Math.max(0, Math.min(1, x[i]));
+            xCopy[i] = Math.max(0, Math.min(1, x[i]));
         }
 
-        double[] h1 = layer(x, W0, B0, true);
+        double[] h1 = layer(xCopy, W0, B0, true);
         double[] h2 = layer(h1, W1, B1, true);
         double[] out = layer(h2, W2, B2, false);
 
