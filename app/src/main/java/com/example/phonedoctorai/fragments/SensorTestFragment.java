@@ -108,7 +108,7 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
         checkSensorAvailability(light, binding.tvLight);
         checkSensorAvailability(magnetometer, binding.tvMagData);
         checkSensorAvailability(barometer, binding.tvBaroData);
-        
+
         checkPermissionSensor(stepCounter, binding.tvStepsData, Manifest.permission.ACTIVITY_RECOGNITION);
         checkPermissionSensor(heartRate, binding.tvHeartData, Manifest.permission.BODY_SENSORS);
     }
@@ -117,6 +117,7 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
         if (sensor == null) {
             textView.setText(R.string.sensor_not_supported);
             textView.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_critical));
+            updateBadgeStatus(getBadgeForTextView(textView), -1); // -1 for Not Found
         }
     }
 
@@ -126,7 +127,66 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
         } else if (ContextCompat.checkSelfPermission(requireContext(), permission) != PackageManager.PERMISSION_GRANTED) {
             textView.setText(R.string.sensor_permission_needed);
             textView.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_warning));
+            updateBadgeStatus(getBadgeForTextView(textView), -2); // -2 for Permission needed
         }
+    }
+
+    private TextView getBadgeForTextView(TextView dataView) {
+        if (dataView == binding.tvAccelData) return binding.badgeAccel;
+        if (dataView == binding.tvGyroData) return binding.badgeGyro;
+        if (dataView == binding.tvProximity) return binding.badgeProximity;
+        if (dataView == binding.tvLight) return binding.badgeLight;
+        if (dataView == binding.tvMagData) return binding.badgeMag;
+        if (dataView == binding.tvBaroData) return binding.badgeBaro;
+        if (dataView == binding.tvStepsData) return binding.badgeSteps;
+        if (dataView == binding.tvHeartData) return binding.badgeHeart;
+        return null;
+    }
+
+    private void updateBadgeStatus(TextView badge, int accuracy) {
+        if (badge == null) return;
+
+        int bgColor;
+        String text;
+
+        switch (accuracy) {
+            case SensorManager.SENSOR_STATUS_ACCURACY_HIGH:
+                text = "OPTIMAL";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.status_optimal);
+                break;
+            case SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM:
+                text = "STABLE";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.accent_blue);
+                break;
+            case SensorManager.SENSOR_STATUS_ACCURACY_LOW:
+                text = "LOW";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.status_warning);
+                break;
+            case SensorManager.SENSOR_STATUS_UNRELIABLE:
+                text = "UNSTABLE";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.status_critical);
+                break;
+            case -1:
+                text = "MISSING";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.text_muted);
+                break;
+            case -2:
+                text = "DENIED";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.status_warning);
+                break;
+            case 100: // Custom code for ACTIVE/LIVE
+                text = "LIVE";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.status_optimal);
+                break;
+            default:
+                text = "PENDING";
+                bgColor = ContextCompat.getColor(requireContext(), R.color.text_muted);
+                break;
+        }
+
+        badge.setText(text);
+        badge.getBackground().setTint(bgColor);
+        badge.setTextColor(Color.WHITE);
     }
 
     private void testVibration() {
@@ -233,11 +293,11 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
             mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
             mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
-            
+
             File cacheDir = requireContext().getExternalCacheDir();
             if (cacheDir == null) cacheDir = requireContext().getCacheDir();
             mediaRecorder.setOutputFile(new File(cacheDir, "test.3gp").getAbsolutePath());
-            
+
             mediaRecorder.prepare();
             mediaRecorder.start();
             isRecording = true;
@@ -285,14 +345,14 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
     private void updateSensorRegistration() {
         if (sensorManager == null) return;
         sensorManager.unregisterListener(this);
-        
+
         registerIfNotNull(accelerometer);
         registerIfNotNull(gyroscope);
         registerIfNotNull(proximity);
         registerIfNotNull(light);
         registerIfNotNull(magnetometer);
         registerIfNotNull(barometer);
-        
+
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED) {
             registerIfNotNull(stepCounter);
         }
@@ -343,49 +403,65 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
     public void onSensorChanged(SensorEvent event) {
         if (binding == null) return;
 
+        TextView dataView = null;
+        TextView badgeView = null;
+
         switch (event.sensor.getType()) {
             case Sensor.TYPE_ACCELEROMETER:
                 applyLowPassFilter(event.values, filteredAccel);
                 binding.tvAccelData.setText(formatSensorData(filteredAccel));
-                updateSensorBadge(binding.tvAccelData, true);
+                dataView = binding.tvAccelData;
+                badgeView = binding.badgeAccel;
                 break;
             case Sensor.TYPE_GYROSCOPE:
                 applyLowPassFilter(event.values, filteredGyro);
                 binding.tvGyroData.setText(formatSensorData(filteredGyro));
-                updateSensorBadge(binding.tvGyroData, true);
+                dataView = binding.tvGyroData;
+                badgeView = binding.badgeGyro;
                 break;
             case Sensor.TYPE_MAGNETIC_FIELD:
                 applyLowPassFilter(event.values, filteredMag);
                 binding.tvMagData.setText(formatSensorData(filteredMag));
-                updateSensorBadge(binding.tvMagData, true);
+                dataView = binding.tvMagData;
+                badgeView = binding.badgeMag;
                 break;
             case Sensor.TYPE_PROXIMITY:
                 binding.tvProximity.setText(String.format(Locale.getDefault(), getString(R.string.sensor_proximity_format), event.values[0]));
-                updateSensorBadge(binding.tvProximity, true);
+                dataView = binding.tvProximity;
+                badgeView = binding.badgeProximity;
                 break;
             case Sensor.TYPE_LIGHT:
                 binding.tvLight.setText(String.format(Locale.getDefault(), getString(R.string.sensor_light_format), event.values[0]));
-                updateSensorBadge(binding.tvLight, true);
+                dataView = binding.tvLight;
+                badgeView = binding.badgeLight;
                 break;
             case Sensor.TYPE_PRESSURE:
                 binding.tvBaroData.setText(String.format(Locale.getDefault(), getString(R.string.sensor_baro_format), event.values[0]));
-                updateSensorBadge(binding.tvBaroData, true);
+                dataView = binding.tvBaroData;
+                badgeView = binding.badgeBaro;
                 break;
             case Sensor.TYPE_STEP_COUNTER:
                 binding.tvStepsData.setText(String.format(Locale.getDefault(), getString(R.string.sensor_steps_format), event.values[0]));
-                updateSensorBadge(binding.tvStepsData, true);
+                dataView = binding.tvStepsData;
+                badgeView = binding.badgeSteps;
                 break;
             case Sensor.TYPE_HEART_RATE:
                 binding.tvHeartData.setText(String.format(Locale.getDefault(), getString(R.string.sensor_heart_format), event.values[0]));
-                updateSensorBadge(binding.tvHeartData, true);
+                dataView = binding.tvHeartData;
+                badgeView = binding.badgeHeart;
                 break;
+        }
+
+        if (dataView != null) {
+            dataView.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+        }
+        if (badgeView != null && (badgeView.getText().equals("PENDING") || badgeView.getText().equals("WAIT"))) {
+            updateBadgeStatus(badgeView, 100); // Set to LIVE if it was pending
         }
     }
 
     private void updateSensorBadge(TextView textView, boolean working) {
-        if (working) {
-            textView.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_optimal));
-        }
+        // Deprecated, using updateBadgeStatus
     }
 
     private void applyLowPassFilter(float[] input, float[] output) {
@@ -405,6 +481,20 @@ public class SensorTestFragment extends Fragment implements SensorEventListener 
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        TextView badge = null;
+        switch (sensor.getType()) {
+            case Sensor.TYPE_ACCELEROMETER: badge = binding.badgeAccel; break;
+            case Sensor.TYPE_GYROSCOPE: badge = binding.badgeGyro; break;
+            case Sensor.TYPE_MAGNETIC_FIELD: badge = binding.badgeMag; break;
+            case Sensor.TYPE_PROXIMITY: badge = binding.badgeProximity; break;
+            case Sensor.TYPE_LIGHT: badge = binding.badgeLight; break;
+            case Sensor.TYPE_PRESSURE: badge = binding.badgeBaro; break;
+            case Sensor.TYPE_STEP_COUNTER: badge = binding.badgeSteps; break;
+            case Sensor.TYPE_HEART_RATE: badge = binding.badgeHeart; break;
+        }
+        if (badge != null) {
+            updateBadgeStatus(badge, accuracy);
+        }
     }
 
     @Override
