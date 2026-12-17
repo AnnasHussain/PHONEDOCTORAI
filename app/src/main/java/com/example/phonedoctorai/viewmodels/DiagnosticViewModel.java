@@ -42,6 +42,10 @@ public class DiagnosticViewModel extends AndroidViewModel {
         repository.delete(report);
     }
 
+    public void update(DiagnosticReport report) {
+        repository.update(report);
+    }
+
     public int calculateSmartHealthScore(DeviceMetrics metrics) {
         return DiagnosticUtils.calculateHealthScore(getApplication(), metrics);
     }
