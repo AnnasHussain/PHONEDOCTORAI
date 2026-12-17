@@ -25,6 +25,7 @@ public class DiagnosticReport {
     private int batteryCycleCount;
     private float cpuUsage;
     private String mlMetadata; // JSON string with model versions and confidences
+    private String userNotes; // Expert observation notes
 
     public DiagnosticReport() {
         this.timestamp = System.currentTimeMillis();
@@ -81,4 +82,7 @@ public class DiagnosticReport {
 
     public String getMlMetadata() { return mlMetadata; }
     public void setMlMetadata(String mlMetadata) { this.mlMetadata = mlMetadata; }
+
+    public String getUserNotes() { return userNotes; }
+    public void setUserNotes(String userNotes) { this.userNotes = userNotes; }
 }
