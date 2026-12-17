@@ -26,6 +26,10 @@ public interface DiagnosticDao {
     @androidx.room.Delete
     void deleteReport(DiagnosticReport report);
 
+    @androidx.room.Update
+    void updateReport(DiagnosticReport report);
+
     @Query("SELECT * FROM diagnostic_reports ORDER BY timestamp DESC")
     List<DiagnosticReport> getAllReportsSync();
 }
+
