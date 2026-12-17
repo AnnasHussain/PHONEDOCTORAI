@@ -38,6 +38,10 @@ public class DiagnosticRepository {
         AppDatabase.databaseWriteExecutor.execute(() -> diagnosticDao.deleteReport(report));
     }
 
+    public void update(DiagnosticReport report) {
+        AppDatabase.databaseWriteExecutor.execute(() -> diagnosticDao.updateReport(report));
+    }
+
     public List<DiagnosticReport> getAllReportsSync() {
         return diagnosticDao.getAllReportsSync();
     }
