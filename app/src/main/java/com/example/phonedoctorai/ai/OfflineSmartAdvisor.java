@@ -1,5 +1,3 @@
-
-
 package com.example.phonedoctorai.ai;
 
 import android.content.Context;
@@ -14,19 +12,39 @@ public class OfflineSmartAdvisor {
 
     public static class Advice {
         public String title;
+        public String component;
+        public String observedMetric;
+        public String referenceThreshold;
+        public String severity;
         public String description;
-        public String severity; // OPTIMAL, WARNING, CRITICAL
-        public String actionType; // FIX_BATTERY, FIX_STORAGE, FIX_RAM, FIX_THERMAL, NONE
+        public String rootCause;
+        public String action;
+        public String benefit;
+        public boolean isVerified;
+        public String actionType;
 
-        public Advice(String title, String description, String severity) {
-            this(title, description, severity, "NONE");
+        public Advice(String title, String component, String observedMetric,
+                      String referenceThreshold, String severity, String description,
+                      String rootCause, String action, String benefit,
+                      boolean isVerified, String actionType) {
+            this.title = title;
+            this.component = component;
+            this.observedMetric = observedMetric;
+            this.referenceThreshold = referenceThreshold;
+            this.severity = severity;
+            this.description = description;
+            this.rootCause = rootCause;
+            this.action = action;
+            this.benefit = benefit;
+            this.isVerified = isVerified;
+            this.actionType = actionType;
         }
 
-        public Advice(String title, String description, String severity, String actionType) {
-            this.title = title;
-            this.description = description;
-            this.severity = severity;
-            this.actionType = actionType;
+        // Legacy constructor for compatibility during migration if needed
+        public Advice(String title, String description, String severity) {
+            this(title, "System", "N/A", "N/A", severity, description,
+                    "General optimization", "No immediate action required",
+                    "Improved stability", false, "NONE");
         }
     }
 
@@ -40,7 +58,8 @@ public class OfflineSmartAdvisor {
             this(healthScore, grade, advices, null);
         }
 
-        public AnalysisResult(int healthScore, String grade, List<Advice> advices, String mlMetadata) {
+        public AnalysisResult(int healthScore, String grade,
+                              List<Advice> advices, String mlMetadata) {
             this.healthScore = healthScore;
             this.grade = grade;
             this.advices = advices;
@@ -74,15 +93,22 @@ public class OfflineSmartAdvisor {
 
         String mlMetadata = null;
         if (mlScore >= 0) {
-            mlMetadata = String.format(java.util.Locale.US, "{\"model\":\"%s\", \"version\":\"%s\", \"arch\":\"%s\", \"score\":%.2f}",
-                AIModelManager.MODEL_NAME, AIModelManager.MODEL_VERSION, AIModelManager.ARCHITECTURE, mlScore);
+            mlMetadata = String.format(
+                    java.util.Locale.US,
+                    "{\"model\":\"%s\", \"version\":\"%s\", \"arch\":\"%s\", \"score\":%.2f}",
+                    AIModelManager.MODEL_NAME,
+                    AIModelManager.MODEL_VERSION,
+                    AIModelManager.ARCHITECTURE,
+                    mlScore
+            );
         }
 
         if (advices.isEmpty()) {
             advices.add(new Advice(
                     context.getString(R.string.ai_advice_optimized_title),
                     context.getString(R.string.ai_advice_optimized_desc),
-                    "OPTIMAL"));
+                    "OPTIMAL"
+            ));
         }
 
         return new AnalysisResult(finalScore, grade, advices, mlMetadata);
@@ -91,7 +117,9 @@ public class OfflineSmartAdvisor {
     private static float runInference(Context context, DeviceMetrics m) {
         try {
             // Metrics validation
-            if (m.getTotalRam() <= 0 || m.getTotalStorage() <= 0) return -1;
+            if (m.getTotalRam() <= 0 || m.getTotalStorage() <= 0) {
+                return -1;
+            }
 
             // Prepare 7 features for MLP
             // 0: Battery Level (0.0 - 1.0)
@@ -101,10 +129,12 @@ public class OfflineSmartAdvisor {
             double batTemp = Math.max(0, Math.min(60, m.getBatteryTemp())) / 60.0;
 
             // 2: RAM Usage (0.0 - 1.0)
-            double ramUsage = 1.0 - (m.getAvailableRam() / (double) m.getTotalRam());
+            double ramUsage = 1.0 -
+                    (m.getAvailableRam() / (double) m.getTotalRam());
 
             // 3: Storage Usage (0.0 - 1.0)
-            double stoUsage = 1.0 - (m.getAvailableStorage() / (double) m.getTotalStorage());
+            double stoUsage = 1.0 -
+                    (m.getAvailableStorage() / (double) m.getTotalStorage());
 
             // 4: CPU Usage (0.0 - 1.0)
             double cpuUsage = Math.max(0, Math.min(100, m.getCpuUsage())) / 100.0;
@@ -116,7 +146,15 @@ public class OfflineSmartAdvisor {
             // BatteryManager.BATTERY_HEALTH_GOOD = 2
             double batHealth = (m.getBatteryHealth() == 2) ? 1.0 : 0.5;
 
-            double[] inputs = {batLvl, batTemp, ramUsage, stoUsage, cpuUsage, thermal, batHealth};
+            double[] inputs = {
+                    batLvl,
+                    batTemp,
+                    ramUsage,
+                    stoUsage,
+                    cpuUsage,
+                    thermal,
+                    batHealth
+            };
 
             double prediction = AIModelManager.predict(inputs);
             return (float) (prediction * 100.0);
@@ -127,89 +165,223 @@ public class OfflineSmartAdvisor {
         }
     }
 
-    public static List<Advice> getAdvicesForMetrics(Context context, DeviceMetrics metrics) {
+    public static List<Advice> getAdvicesForMetrics(
+            Context context, DeviceMetrics metrics) {
+
         List<Advice> advices = new ArrayList<>();
 
-        // 1. Battery Analysis
-        boolean isCharging = "Charging".equalsIgnoreCase(metrics.getBatteryStatus()) || "Full".equalsIgnoreCase(metrics.getBatteryStatus());
-        if (metrics.getBatteryLevel() >= 0 && metrics.getBatteryLevel() < 20 && !isCharging) {
+        // --- 1. BATTERY ANALYSIS ---
+        boolean isCharging =
+                "Charging".equalsIgnoreCase(metrics.getBatteryStatus())
+                        || "Full".equalsIgnoreCase(metrics.getBatteryStatus());
+
+        int batLvl = metrics.getBatteryLevel();
+        float batTemp = metrics.getBatteryTemp();
+
+        if (batLvl >= 0 && batLvl < 20 && !isCharging) {
             advices.add(new Advice(
-                    context.getString(R.string.ai_advice_low_battery_title),
-                    context.getString(R.string.ai_advice_low_battery_desc),
-                    "CRITICAL", "FIX_BATTERY"));
+                    "Low Battery Warning",
+                    "Battery",
+                    batLvl + "%",
+                    "> 20%",
+                    "CRITICAL",
+                    "Battery level is critically low and may lead to unexpected shutdown.",
+                    "Active usage without power source.",
+                    "Connect your device to a charger immediately.",
+                    "Prevents data loss and system interruption.",
+                    true,
+                    "FIX_BATTERY"
+            ));
         }
 
-        if (metrics.getBatteryTemp() > 45) {
+        if (batTemp > 45) {
             advices.add(new Advice(
-                    context.getString(R.string.ai_advice_overheat_title),
-                    "Device temperature is critical (" + metrics.getBatteryTemp() + "°C). This can damage hardware and reduce performance.",
-                    "CRITICAL", "FIX_THERMAL"));
-        } else if (metrics.getBatteryTemp() > 40) {
+                    "Critical Thermal Event",
+                    "Battery/Processor",
+                    batTemp + "°C",
+                    "< 40°C",
+                    "CRITICAL",
+                    "Battery temperature has exceeded safe operating limits.",
+                    "Heavy processing or high ambient temperature.",
+                    "Stop all heavy apps, remove protective case, and move to a cooler environment.",
+                    "Protects hardware from permanent damage.",
+                    true,
+                    "FIX_THERMAL"
+            ));
+        } else if (batTemp > 40) {
             advices.add(new Advice(
-                    context.getString(R.string.ai_advice_warm_battery_title),
-                    "Battery is warm (" + metrics.getBatteryTemp() + "°C). Consider closing heavy apps.",
-                    "WARNING", "FIX_THERMAL"));
+                    "Elevated Battery Temperature",
+                    "Battery",
+                    batTemp + "°C",
+                    "< 40°C",
+                    "WARNING",
+                    "The battery is warmer than optimal operating conditions.",
+                    "Background sync or high brightness usage.",
+                    "Reduce screen brightness and close background processes.",
+                    "Extends battery lifespan and prevents throttling.",
+                    true,
+                    "FIX_THERMAL"
+            ));
         }
 
-        if (metrics.getBatteryHealth() != android.os.BatteryManager.BATTERY_HEALTH_GOOD &&
-            metrics.getBatteryHealth() != android.os.BatteryManager.BATTERY_HEALTH_UNKNOWN) {
-             advices.add(new Advice(
-                    "Battery Health Degraded",
-                    "Android system reports non-optimal battery health status. Consider a battery replacement if performance is poor.",
-                    "WARNING", "FIX_BATTERY"));
+        if (metrics.getBatteryHealth()
+                != android.os.BatteryManager.BATTERY_HEALTH_GOOD
+                && metrics.getBatteryHealth()
+                != android.os.BatteryManager.BATTERY_HEALTH_UNKNOWN) {
+
+            advices.add(new Advice(
+                    "Hardware Health Alert",
+                    "Battery Cell",
+                    "Status: " + metrics.getBatteryHealth(),
+                    "Status: 2 (GOOD)",
+                    "WARNING",
+                    "The Android system has reported a non-optimal hardware health status for the battery.",
+                    "Chemical aging or internal cell resistance increase.",
+                    "Consider professional battery replacement at an authorized service center.",
+                    "Restores original device endurance.",
+                    true,
+                    "FIX_BATTERY"
+            ));
         }
 
-        // 2. RAM Analysis
+        // --- 2. RAM ANALYSIS ---
         if (metrics.getTotalRam() > 0) {
-            float ramUsage = (float) (metrics.getTotalRam() - metrics.getAvailableRam()) / metrics.getTotalRam() * 100;
-            if (ramUsage > 90) {
+            long usedRam = metrics.getTotalRam() - metrics.getAvailableRam();
+            float ramUsagePercent =
+                    (float) usedRam / metrics.getTotalRam() * 100;
+
+            if (ramUsagePercent > 90) {
                 advices.add(new Advice(
-                        context.getString(R.string.ai_advice_high_ram_title),
-                        String.format(java.util.Locale.US, "Extremely high memory usage (%.1f%%). Device may lag or crash apps.", ramUsage),
-                        "CRITICAL", "FIX_RAM"));
-            } else if (ramUsage > 75) {
+                        "Critical Memory Pressure",
+                        "RAM",
+                        String.format(java.util.Locale.US, "%.1f%% Used", ramUsagePercent),
+                        "< 80%",
+                        "CRITICAL",
+                        "System memory is almost completely exhausted, causing severe performance degradation.",
+                        "Too many active applications or memory-heavy processes.",
+                        "Close all unused applications from the recent apps menu.",
+                        "Restores system responsiveness and prevents app crashes.",
+                        true,
+                        "FIX_RAM"
+                ));
+            } else if (ramUsagePercent > 75) {
                 advices.add(new Advice(
-                        context.getString(R.string.ai_advice_mod_ram_title),
-                        String.format(java.util.Locale.US, "Memory usage is high (%.1f%%). Close background apps to improve responsiveness.", ramUsage),
-                        "WARNING", "FIX_RAM"));
+                        "High Memory Utilization",
+                        "RAM",
+                        String.format(java.util.Locale.US, "%.1f%% Used", ramUsagePercent),
+                        "< 75%",
+                        "WARNING",
+                        "Available memory is getting low, which might impact multitasking.",
+                        "Multiple background services active.",
+                        "Review and close background apps that you are not actively using.",
+                        "Smoother multitasking and app switching.",
+                        true,
+                        "FIX_RAM"
+                ));
             }
         }
 
-        // 3. Storage Analysis
+        // --- 3. STORAGE ANALYSIS ---
         if (metrics.getTotalStorage() > 0) {
-            float storageUsage = (float) (metrics.getTotalStorage() - metrics.getAvailableStorage()) / metrics.getTotalStorage() * 100;
-            if (storageUsage > 95) {
+            long usedSto = metrics.getTotalStorage() - metrics.getAvailableStorage();
+            float stoUsagePercent =
+                    (float) usedSto / metrics.getTotalStorage() * 100;
+
+            if (stoUsagePercent > 95) {
                 advices.add(new Advice(
-                        context.getString(R.string.ai_advice_storage_full_title),
-                        String.format(java.util.Locale.US, "Storage is almost full (%.1f%%). System updates and app performance may be affected.", storageUsage),
-                        "CRITICAL", "FIX_STORAGE"));
-            } else if (storageUsage > 85) {
+                        "Storage Critically Full",
+                        "Internal Storage",
+                        String.format(java.util.Locale.US, "%.1f%% Full", stoUsagePercent),
+                        "< 90%",
+                        "CRITICAL",
+                        "Storage space is nearly exhausted. System updates and app stability are at risk.",
+                        "Accumulation of large media files, downloads, or app cache.",
+                        "Delete large files, clear app caches, or move media to cloud storage.",
+                        "Ensures system updates can be installed and apps run reliably.",
+                        true,
+                        "FIX_STORAGE"
+                ));
+            } else if (stoUsagePercent > 85) {
                 advices.add(new Advice(
-                        context.getString(R.string.ai_advice_low_storage_title),
-                        String.format(java.util.Locale.US, "Storage is running low (%.1f%%). Consider deleting unused media or apps.", storageUsage),
-                        "WARNING", "FIX_STORAGE"));
+                        "Low Storage Space",
+                        "Internal Storage",
+                        String.format(java.util.Locale.US, "%.1f%% Full", stoUsagePercent),
+                        "< 85%",
+                        "WARNING",
+                        "Available storage space is running low.",
+                        "Normal usage growth and media accumulation.",
+                        "Identify and remove unnecessary files or rarely used applications.",
+                        "Prevents 'Storage Full' warnings and keeps system snappy.",
+                        true,
+                        "FIX_STORAGE"
+                ));
             }
         }
 
-        // 4. Thermal Analysis (Android Q+)
-        if (metrics.getThermalStatus() >= 3) { // THERMAL_STATUS_SEVERE or higher
+        // --- 4. THERMAL ANALYSIS ---
+        int thermalStatus = metrics.getThermalStatus();
+
+        if (thermalStatus >= 3) { // SEVERE or higher
             advices.add(new Advice(
-                    "Severe Thermal Throttling",
-                    "System is actively throttling performance to cool down. Stop all heavy activities immediately.",
-                    "CRITICAL", "FIX_THERMAL"));
-        } else if (metrics.getThermalStatus() >= 1) {
-             advices.add(new Advice(
+                    "System Thermal Throttling",
+                    "Processor/SoC",
+                    "Status: " + thermalStatus,
+                    "Status < 2",
+                    "CRITICAL",
+                    "The system is actively reducing CPU/GPU clock speeds to lower temperatures.",
+                    "Sustained heavy load (gaming, video rendering) or high ambient heat.",
+                    "Immediate rest required. Turn off the screen and let the device cool down.",
+                    "Prevents hardware damage and restores full performance potential.",
+                    true,
+                    "FIX_THERMAL"
+            ));
+        } else if (thermalStatus >= 1) { // LIGHT/MODERATE
+            advices.add(new Advice(
                     "Moderate Thermal Load",
-                    "Device is starting to warm up. Performance might be slightly adjusted by the system.",
-                    "WARNING", "FIX_THERMAL"));
+                    "System Resources",
+                    "Status: " + thermalStatus,
+                    "Status: 0 (NONE)",
+                    "WARNING",
+                    "Device is experiencing increased thermal load. Performance might be adjusted.",
+                    "Moderate multitasking or GPS usage.",
+                    "Avoid resource-intensive tasks until the device cools down.",
+                    "Maintains consistent performance and battery efficiency.",
+                    true,
+                    "FIX_THERMAL"
+            ));
         }
 
-        // 5. CPU Analysis
+        // --- 5. CPU ANALYSIS ---
         if (metrics.getCpuUsage() > 85) {
             advices.add(new Advice(
-                    "High CPU Activity",
-                    String.format(java.util.Locale.US, "CPU usage is at %.1f%%. This drains battery and increases heat.", metrics.getCpuUsage()),
-                    "WARNING", "FIX_RAM"));
+                    "Heavy CPU Load",
+                    "CPU",
+                    String.format(java.util.Locale.US, "%.1f%% Usage", metrics.getCpuUsage()),
+                    "< 70%",
+                    "WARNING",
+                    "Sustained high CPU activity detected.",
+                    "Misbehaving background app or complex processing task.",
+                    "Identify high-usage apps in system settings and terminate if necessary.",
+                    "Reduces heat generation and extends battery life.",
+                    false,
+                    "FIX_RAM"
+            ));
+        }
+
+        if (advices.isEmpty()) {
+            advices.add(new Advice(
+                    "System Optimized",
+                    "Overall System",
+                    "All metrics within limits",
+                    "Baseline",
+                    "OPTIMAL",
+                    "All monitored hardware components are operating within their optimal parameters.",
+                    "Efficient resource management.",
+                    "Continue current usage patterns.",
+                    "Maximum device longevity and performance.",
+                    true,
+                    "NONE"
+            ));
         }
 
         return advices;
