@@ -1,198 +1,57 @@
+private void addAdviceCard(OfflineSmartAdvisor.Advice advice) {
+    View cardView = getLayoutInflater().inflate(
+            R.layout.item_advice_card,
+            binding.llRecommendations,
+            false
+    );
 
-package com.example.phonedoctorai.fragments;
+    TextView title = cardView.findViewById(R.id.tvAdviceTitle);
+    TextView desc = cardView.findViewById(R.id.tvAdviceDesc);
+    TextView metric = cardView.findViewById(R.id.tvEvidenceMetric);
+    TextView rootCause = cardView.findViewById(R.id.tvEvidenceRootCause);
 
-import android.content.Context;
-import android.content.res.ColorStateList;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+    View indicator = cardView.findViewById(R.id.statusIndicator);
+    View btnFix = cardView.findViewById(R.id.btnFix);
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
+    title.setText(advice.title);
+    desc.setText(advice.description);
 
-import com.example.phonedoctorai.R;
-import com.example.phonedoctorai.ai.OfflineSmartAdvisor;
-import com.example.phonedoctorai.database.AppDatabase;
-import com.example.phonedoctorai.database.entity.DiagnosticReport;
-import com.example.phonedoctorai.databinding.FragmentAiAnalysisBinding;
-import com.example.phonedoctorai.models.DeviceMetrics;
-import com.example.phonedoctorai.utils.DiagnosticUtils;
+    metric.setText(String.format(
+            "Observed: %s (Threshold: %s)",
+            advice.observedMetric,
+            advice.referenceThreshold
+    ));
 
-import com.example.phonedoctorai.ai.SmartScanEngine;
-import com.example.phonedoctorai.database.AppDatabase;
-import com.example.phonedoctorai.database.entity.DiagnosticReport;
-import com.example.phonedoctorai.databinding.FragmentAiAnalysisBinding;
-import com.example.phonedoctorai.models.DeviceMetrics;
-import com.example.phonedoctorai.utils.DiagnosticUtils;
+    rootCause.setText(String.format(
+            "Probable Cause: %s",
+            advice.rootCause
+    ));
 
-import java.util.List;
+    int color = ContextCompat.getColor(
+            requireContext(),
+            R.color.status_optimal
+    );
 
-public class AIAnalysisFragment extends Fragment {
-
-    private FragmentAiAnalysisBinding binding;
-    private SmartScanEngine scanEngine;
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = FragmentAiAnalysisBinding.inflate(inflater, container, false);
-        scanEngine = new SmartScanEngine(requireContext());
-        return binding.getRoot();
+    if ("WARNING".equalsIgnoreCase(advice.severity)) {
+        color = ContextCompat.getColor(
+                requireContext(),
+                R.color.status_warning
+        );
+    } else if ("CRITICAL".equalsIgnoreCase(advice.severity)) {
+        color = ContextCompat.getColor(
+                requireContext(),
+                R.color.status_critical
+        );
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        view.startAnimation(android.view.animation.AnimationUtils.loadAnimation(getContext(), R.anim.fade_in_up));
-        binding.btnRunAI.setOnClickListener(v -> startOfflineAnalysis());
+    indicator.setBackgroundColor(color);
+
+    if (!"NONE".equals(advice.actionType)) {
+        btnFix.setVisibility(View.VISIBLE);
+        btnFix.setOnClickListener(v ->
+                handleFixAction(advice.actionType)
+        );
     }
 
-    private void startOfflineAnalysis() {
-        binding.pbAI.setVisibility(View.VISIBLE);
-        binding.btnRunAI.setEnabled(false);
-        binding.tvAIStatus.setText("Starting...");
-        binding.tvHealthScore.setText(R.string.ai_health_score_empty);
-        binding.pbHealthScore.setProgress(0);
-        binding.llRecommendations.removeAllViews();
-        binding.tvRecommendationsTitle.setVisibility(View.GONE);
-        binding.tvAIMessage.setText(R.string.ai_analyzing);
-
-        // Start Animations
-        binding.flGaugeContainer.startAnimation(android.view.animation.AnimationUtils.loadAnimation(getContext(), R.anim.pulse));
-        binding.vScanLine.setVisibility(View.VISIBLE);
-        binding.vScanLine.startAnimation(android.view.animation.AnimationUtils.loadAnimation(getContext(), R.anim.scan_line));
-
-        scanEngine.startScan(new SmartScanEngine.ScanCallback() {
-            @Override
-            public void onProgressUpdate(int stage, int percentage, String message) {
-                if (binding == null) return;
-                binding.tvAIStatus.setText(message);
-                binding.pbHealthScore.setProgress(percentage);
-            }
-
-            @Override
-            public void onScanFinished(DeviceMetrics metrics, OfflineSmartAdvisor.AnalysisResult result) {
-                if (binding == null) return;
-                stopLoading();
-                updateUI(result);
-            }
-
-            @Override
-            public void onScanFailed(String error) {
-                if (binding == null) return;
-                stopLoading();
-                binding.tvAIMessage.setText("Analysis failed: " + error);
-            }
-        });
-    }
-
-    private void stopLoading() {
-        binding.flGaugeContainer.clearAnimation();
-        binding.vScanLine.clearAnimation();
-        binding.vScanLine.setVisibility(View.GONE);
-        binding.pbAI.setVisibility(View.GONE);
-        binding.btnRunAI.setEnabled(true);
-    }
-
-    private void updateUI(OfflineSmartAdvisor.AnalysisResult result) {
-        binding.pbAI.setVisibility(View.GONE);
-        binding.btnRunAI.setEnabled(true);
-        binding.tvHealthScore.setText(getString(R.string.ai_health_score_format, result.healthScore));
-
-        // Animate progress
-        android.animation.ObjectAnimator.ofInt(binding.pbHealthScore, "progress", 0, result.healthScore)
-                .setDuration(1000)
-                .start();
-
-        binding.tvAIStatus.setText(result.grade);
-
-        // Model Transparency Info
-        binding.tvModelName.setText(com.example.phonedoctorai.ai.AIModelManager.MODEL_NAME);
-        binding.tvModelArch.setText(com.example.phonedoctorai.ai.AIModelManager.ARCHITECTURE);
-        binding.cvModelInfo.setVisibility(View.VISIBLE);
-
-        // Set status color and Gauge animation
-        int statusColor = DiagnosticUtils.getHealthColor(requireContext(), result.healthScore);
-
-        binding.pbHealthScore.setProgressTintList(ColorStateList.valueOf(statusColor));
-        binding.tvAIStatus.setBackgroundTintList(ColorStateList.valueOf(statusColor));
-        binding.tvAIStatus.setTextColor(DiagnosticUtils.resolveThemeColor(requireContext(), com.google.android.material.R.attr.colorOnPrimary));
-        binding.tvHealthScore.setTextColor(statusColor);
-
-        if (result.advices != null && !result.advices.isEmpty()) {
-            binding.tvRecommendationsTitle.setVisibility(View.VISIBLE);
-            for (OfflineSmartAdvisor.Advice advice : result.advices) {
-                addAdviceCard(advice);
-            }
-        }
-
-        int findingsCount = (result.advices != null && !(result.advices.size() == 1 && "OPTIMAL".equalsIgnoreCase(result.advices.get(0).severity)))
-                ? result.advices.size() : 0;
-
-        binding.tvAIMessage.setText(getString(R.string.ai_analysis_complete, findingsCount) + "\n" + (result.mlMetadata != null ? "Offline trained MLP prediction" : "Rules-only fallback") + " • Operating condition estimate");
-    }
-
-    private void addAdviceCard(OfflineSmartAdvisor.Advice advice) {
-        View cardView = getLayoutInflater().inflate(R.layout.item_advice_card, binding.llRecommendations, false);
-        TextView title = cardView.findViewById(R.id.tvAdviceTitle);
-        TextView desc = cardView.findViewById(R.id.tvAdviceDesc);
-        View indicator = cardView.findViewById(R.id.statusIndicator);
-        View btnFix = cardView.findViewById(R.id.btnFix);
-
-        title.setText(advice.title);
-        desc.setText(advice.description);
-
-        int color = ContextCompat.getColor(requireContext(), R.color.status_optimal);
-        if ("WARNING".equalsIgnoreCase(advice.severity)) color = ContextCompat.getColor(requireContext(), R.color.status_warning);
-        else if ("CRITICAL".equalsIgnoreCase(advice.severity)) color = ContextCompat.getColor(requireContext(), R.color.status_critical);
-
-        indicator.setBackgroundColor(color);
-
-        if (!"NONE".equals(advice.actionType)) {
-            btnFix.setVisibility(View.VISIBLE);
-            btnFix.setOnClickListener(v -> handleFixAction(advice.actionType));
-        }
-
-        binding.llRecommendations.addView(cardView);
-    }
-
-    private void handleFixAction(String actionType) {
-        try {
-            switch (actionType) {
-                case "FIX_BATTERY":
-                    // Open Battery Settings
-                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS));
-                    break;
-                case "FIX_STORAGE":
-                    // Open Storage Settings
-                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS));
-                    break;
-                case "FIX_RAM":
-                    // Show a dialog or toast about clearing background apps
-                    android.widget.Toast.makeText(getContext(), "Please close background apps to free up RAM.", android.widget.Toast.LENGTH_LONG).show();
-                    break;
-                case "FIX_THERMAL":
-                    // Advice on cooling down
-                    android.widget.Toast.makeText(getContext(), "Stop heavy tasks and remove case to cool down device.", android.widget.Toast.LENGTH_LONG).show();
-                    break;
-            }
-        } catch (android.content.ActivityNotFoundException e) {
-            startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS));
-        }
-    }
-
-    @Override
-    public void onDestroyView() {
-        if (scanEngine != null) {
-            scanEngine.shutdown();
-        }
-        super.onDestroyView();
-        binding = null;
-    }
+    binding.llRecommendations.addView(cardView);
 }
