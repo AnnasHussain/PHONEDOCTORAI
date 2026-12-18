@@ -11,6 +11,7 @@ import java.util.List;
 
 @Dao
 public interface DiagnosticDao {
+
     @Insert
     void insertReport(DiagnosticReport report);
 
@@ -32,4 +33,3 @@ public interface DiagnosticDao {
     @Query("SELECT * FROM diagnostic_reports ORDER BY timestamp DESC")
     List<DiagnosticReport> getAllReportsSync();
 }
-
