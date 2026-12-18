@@ -86,3 +86,5 @@ public class DiagnosticReport {
     public String getUserNotes() { return userNotes; }
     public void setUserNotes(String userNotes) { this.userNotes = userNotes; }
 }
+
+
