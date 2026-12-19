@@ -33,19 +33,10 @@ public class PdfExportUtils {
 
         String fileName = "DiagnosticReport_" + timeStamp + ".pdf";
 
-        File documentsDir = context.getExternalFilesDir(
-                Environment.DIRECTORY_DOCUMENTS
+        File pdfFile = new File(
+                context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS),
+                fileName
         );
-
-        if (documentsDir == null) {
-            throw new Exception("Documents directory is unavailable.");
-        }
-
-        if (!documentsDir.exists() && !documentsDir.mkdirs()) {
-            throw new Exception("Unable to create documents directory.");
-        }
-
-        File pdfFile = new File(documentsDir, fileName);
 
         PdfWriter writer = new PdfWriter(
                 new FileOutputStream(pdfFile)
@@ -54,6 +45,7 @@ public class PdfExportUtils {
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf);
 
+        // Report Header
         Paragraph header = new Paragraph(
                 "PhoneDoctorAI - Clinical Diagnostic Report"
         )
@@ -72,12 +64,13 @@ public class PdfExportUtils {
                                 Locale.getDefault()
                         ).format(new Date(report.getTimestamp()))
                 )
-                        .setTextAlignment(TextAlignment.CENTER)
-                        .setFontSize(10)
+                .setTextAlignment(TextAlignment.CENTER)
+                .setFontSize(10)
         );
 
         document.add(new Paragraph("\n"));
 
+        // Diagnostic Summary Table
         Table table = new Table(
                 UnitValue.createPercentArray(new float[]{1, 2})
         ).useAllAvailableWidth();
@@ -87,14 +80,14 @@ public class PdfExportUtils {
 
         table.addCell("Health Score");
         table.addCell(
-                report.getHealthScore() + "/100 (" +
-                report.getHealthStatus() + ")"
+                report.getHealthScore() +
+                "/100 (" + report.getHealthStatus() + ")"
         );
 
         table.addCell("Battery Health");
         table.addCell(
-                report.getBatteryHealth() + "% (" +
-                report.getBatteryStatus() + ")"
+                report.getBatteryHealth() +
+                "% (" + report.getBatteryStatus() + ")"
         );
 
         table.addCell("RAM Usage");
@@ -128,24 +121,31 @@ public class PdfExportUtils {
 
         document.add(table);
 
+        // AI Metadata
         if (report.getMlMetadata() != null) {
             document.add(
-                    new Paragraph("\nAI Diagnostic Metadata:").setBold()
+                    new Paragraph("\nAI Diagnostic Metadata:")
+                            .setBold()
             );
 
             document.add(
-                    new Paragraph(report.getMlMetadata()).setFontSize(8)
+                    new Paragraph(report.getMlMetadata())
+                            .setFontSize(8)
             );
         }
 
+        // User Notes
         if (report.getUserNotes() != null &&
                 !report.getUserNotes().isEmpty()) {
 
             document.add(
-                    new Paragraph("\nClinician Notes:").setBold()
+                    new Paragraph("\nClinician Notes:")
+                            .setBold()
             );
 
-            document.add(new Paragraph(report.getUserNotes()));
+            document.add(
+                    new Paragraph(report.getUserNotes())
+            );
         }
 
         document.close();
