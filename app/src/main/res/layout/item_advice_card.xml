@@ -1,5 +1,7 @@
+
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -46,6 +48,35 @@
                 android:lineSpacingExtra="3dp"
                 android:textSize="14sp" />
 
+            <!-- Detailed Evidence Section -->
+            <LinearLayout
+                android:id="@+id/llEvidence"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:padding="12dp"
+                android:background="#0A000000">
+
+                <TextView
+                    android:id="@+id/tvEvidenceMetric"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Metric: --"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/tvEvidenceRootCause"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Root Cause: --"
+                    android:textSize="12sp"
+                    android:textColor="?attr/android:textColorSecondary" />
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFix"
                 style="@style/Widget.Material3.Button.TonalButton"
@@ -57,6 +88,7 @@
                 android:visibility="gone"
                 app:icon="@drawable/ic_fix"
                 app:iconSize="16dp" />
+
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
