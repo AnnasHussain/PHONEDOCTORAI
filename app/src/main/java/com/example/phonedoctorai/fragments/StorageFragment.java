@@ -1,4 +1,3 @@
-
 package com.example.phonedoctorai.fragments;
 
 import android.content.Context;
@@ -39,13 +38,13 @@ public class StorageFragment extends Fragment {
         new Thread(() -> {
             Context context = getContext();
             if (context == null) return;
-
+            
             DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
 
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
                     if (binding == null || !isAdded()) return;
-
+                    
                     long total = metrics.getTotalStorage();
                     long available = metrics.getAvailableStorage();
                     long used = total - available;
@@ -54,15 +53,19 @@ public class StorageFragment extends Fragment {
                     binding.tvUsedPercent.setText(usedPercent + "%");
                     binding.progressStorage.setProgress(usedPercent);
 
+                    binding.layoutTotal.ivIcon.setImageResource(R.drawable.ic_storage_stroke);
                     binding.layoutTotal.tvLabel.setText(R.string.storage_label_total);
                     binding.layoutTotal.tvValue.setText(DiagnosticUtils.formatSize(total));
 
+                    binding.layoutAvailable.ivIcon.setImageResource(R.drawable.ic_nav_home_stroke);
                     binding.layoutAvailable.tvLabel.setText(R.string.storage_label_available);
                     binding.layoutAvailable.tvValue.setText(DiagnosticUtils.formatSize(available));
 
+                    binding.layoutUsed.ivIcon.setImageResource(R.drawable.ic_delete_stroke);
                     binding.layoutUsed.tvLabel.setText(R.string.storage_label_used);
                     binding.layoutUsed.tvValue.setText(DiagnosticUtils.formatSize(used));
 
+                    binding.layoutStatus.ivIcon.setImageResource(R.drawable.ic_screen_stroke);
                     binding.layoutStatus.tvLabel.setText(R.string.storage_label_status);
                     String status;
                     if (usedPercent > 98) status = getString(R.string.storage_status_critical);

@@ -87,6 +87,7 @@
     <string name="sensor_baro">Barometer</string>
     <string name="sensor_steps">Step Counter</string>
     <string name="sensor_heart">Heart Rate</string>
+    <string name="sensor_rotation">Rotation Vector</string>
     <string name="sensor_vibration_test">Vibration Test</string>
     <string name="sensor_speaker_test">Speaker Test</string>
     <string name="sensor_screen_test">Screen Color Test</string>

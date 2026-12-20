@@ -1,4 +1,3 @@
-
 package com.example.phonedoctorai.fragments;
 
 import android.content.Context;
@@ -57,17 +56,17 @@ public class ThermalFragment extends Fragment {
 
     private void updateThermalInfo() {
         if (!isAdded() || binding == null) return;
-
+        
         new Thread(() -> {
             Context context = getContext();
             if (context == null) return;
-
+            
             DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
 
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
                     if (binding == null || !isAdded()) return;
-
+                    
                     binding.tvBatteryTemp.setText(getString(R.string.vital_temp_format, metrics.getBatteryTemp()));
 
                     String thermalStatus = getString(R.string.thermal_normal);

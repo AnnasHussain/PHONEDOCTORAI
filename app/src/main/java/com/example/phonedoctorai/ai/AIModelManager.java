@@ -1,10 +1,9 @@
-
 package com.example.phonedoctorai.ai;
 
 /**
  * Frozen offline Multi-Layer Perceptron (MLP) weights.
  * Architecture: 7-12-8-1
- *
+ * 
  * Input Features (Normalized 0.0 - 1.0):
  * 0: Battery Level
  * 1: Battery Temperature
@@ -76,7 +75,7 @@ public final class AIModelManager {
      */
     public static double predict(double[] x) {
         if (x.length != 7) throw new IllegalArgumentException("Seven inputs required");
-
+        
         // Copy to avoid modifying original array
         double[] xCopy = new double[7];
         for (int i = 0; i < x.length; i++) {

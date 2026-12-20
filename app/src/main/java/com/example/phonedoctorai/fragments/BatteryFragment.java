@@ -57,10 +57,12 @@ public class BatteryFragment extends Fragment {
             binding.tvBatteryStatus.setText(getString(R.string.battery_status_format, statusString));
 
             int temp = batteryStatus.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+            binding.layoutTemp.ivIcon.setImageResource(R.drawable.ic_thermal_stroke);
             binding.layoutTemp.tvLabel.setText(R.string.battery_label_temp);
             binding.layoutTemp.tvValue.setText(getString(R.string.vital_temp_format, temp / 10f));
 
             int voltage = batteryStatus.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+            binding.layoutVoltage.ivIcon.setImageResource(R.drawable.ic_flashlight_stroke); // Voltage/Flashlight icon proxy
             binding.layoutVoltage.tvLabel.setText(R.string.battery_label_voltage);
             binding.layoutVoltage.tvValue.setText(getString(R.string.vital_voltage_format, voltage));
 
@@ -75,10 +77,12 @@ public class BatteryFragment extends Fragment {
                 case BatteryManager.BATTERY_HEALTH_COLD: healthString = getString(R.string.battery_health_cold); break;
                 default: healthString = getString(R.string.sensor_data_na); break;
             }
+            binding.layoutHealth.ivIcon.setImageResource(R.drawable.ic_battery_stroke);
             binding.layoutHealth.tvLabel.setText(R.string.battery_label_health);
             binding.layoutHealth.tvValue.setText(healthString);
 
             String technology = batteryStatus.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
+            binding.layoutTech.ivIcon.setImageResource(R.drawable.ic_cpu_stroke);
             binding.layoutTech.tvLabel.setText(R.string.battery_label_tech);
             binding.layoutTech.tvValue.setText(technology != null ? technology : getString(R.string.sensor_data_na));
         }

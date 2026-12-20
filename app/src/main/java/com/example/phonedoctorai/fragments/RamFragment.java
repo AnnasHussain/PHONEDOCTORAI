@@ -1,4 +1,3 @@
-
 package com.example.phonedoctorai.fragments;
 
 import android.app.ActivityManager;
@@ -36,17 +35,17 @@ public class RamFragment extends Fragment {
 
     private void updateRamInfo() {
         if (!isAdded() || binding == null) return;
-
+        
         new Thread(() -> {
             Context context = getContext();
             if (context == null) return;
-
+            
             DeviceMetrics metrics = DiagnosticUtils.getDeviceMetrics(context);
 
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
                     if (binding == null || !isAdded()) return;
-
+                    
                     long total = metrics.getTotalRam();
                     long available = metrics.getAvailableRam();
                     long used = total - available;
@@ -55,12 +54,15 @@ public class RamFragment extends Fragment {
                     binding.tvRamUsagePercent.setText(usedPercent + "%");
                     binding.progressRam.setProgress(usedPercent);
 
+                    binding.layoutTotal.ivIcon.setImageResource(R.drawable.ic_ram_stroke);
                     binding.layoutTotal.tvLabel.setText(R.string.ram_label_total);
                     binding.layoutTotal.tvValue.setText(DiagnosticUtils.formatSize(total));
 
+                    binding.layoutAvailable.ivIcon.setImageResource(R.drawable.ic_nav_home_stroke);
                     binding.layoutAvailable.tvLabel.setText(R.string.ram_label_available);
                     binding.layoutAvailable.tvValue.setText(DiagnosticUtils.formatSize(available));
 
+                    binding.layoutUsed.ivIcon.setImageResource(R.drawable.ic_cpu_stroke);
                     binding.layoutUsed.tvLabel.setText(R.string.ram_label_used);
                     binding.layoutUsed.tvValue.setText(DiagnosticUtils.formatSize(used));
 
@@ -68,6 +70,7 @@ public class RamFragment extends Fragment {
                     android.app.ActivityManager activityManager = (android.app.ActivityManager) requireContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
                     if (activityManager != null) {
                         activityManager.getMemoryInfo(mi);
+                        binding.layoutThreshold.ivIcon.setImageResource(R.drawable.ic_thermal_stroke);
                         binding.layoutThreshold.tvLabel.setText(R.string.ram_label_threshold);
                         binding.layoutThreshold.tvValue.setText(DiagnosticUtils.formatSize(mi.threshold));
                     }

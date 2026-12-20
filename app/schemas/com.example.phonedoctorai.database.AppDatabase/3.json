@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "b4d5bc944ddb37437f36f010d2c6c5c0",
+    "identityHash": "6f2ff5d91c288a8a6aa69e72ba3a6b02",
     "entities": [
       {
         "tableName": "diagnostic_reports",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, `batteryLevel` INTEGER NOT NULL, `batteryStatus` TEXT, `batteryTemp` REAL NOT NULL, `availableStorage` INTEGER NOT NULL, `totalStorage` INTEGER NOT NULL, `availableRam` INTEGER NOT NULL, `totalRam` INTEGER NOT NULL, `networkType` TEXT, `thermalStatus` INTEGER NOT NULL, `healthStatus` TEXT, `healthScore` INTEGER NOT NULL, `batteryHealth` INTEGER NOT NULL, `batteryCycleCount` INTEGER NOT NULL, `cpuUsage` REAL NOT NULL, `mlMetadata` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, `batteryLevel` INTEGER NOT NULL, `batteryStatus` TEXT, `batteryTemp` REAL NOT NULL, `availableStorage` INTEGER NOT NULL, `totalStorage` INTEGER NOT NULL, `availableRam` INTEGER NOT NULL, `totalRam` INTEGER NOT NULL, `networkType` TEXT, `thermalStatus` INTEGER NOT NULL, `healthStatus` TEXT, `healthScore` INTEGER NOT NULL, `batteryHealth` INTEGER NOT NULL, `batteryCycleCount` INTEGER NOT NULL, `cpuUsage` REAL NOT NULL, `mlMetadata` TEXT, `userNotes` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -109,6 +109,12 @@
             "columnName": "mlMetadata",
             "affinity": "TEXT",
             "notNull": false
+          },
+          {
+            "fieldPath": "userNotes",
+            "columnName": "userNotes",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -134,7 +140,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b4d5bc944ddb37437f36f010d2c6c5c0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6f2ff5d91c288a8a6aa69e72ba3a6b02')"
     ]
   }
 }

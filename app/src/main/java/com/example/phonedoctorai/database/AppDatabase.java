@@ -9,7 +9,7 @@ import com.example.phonedoctorai.database.entity.DiagnosticReport;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {DiagnosticReport.class}, version = 3, exportSchema = true)
+@Database(entities = {DiagnosticReport.class}, version = 4, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase INSTANCE;
